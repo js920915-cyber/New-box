@@ -13,44 +13,44 @@
                   },
                   {
                       "card":  "02",
-                      "verticalShiftPx":  0,
-                      "diffPct":  5.31,
+                      "verticalShiftPx":  -1,
+                      "diffPct":  5.78,
                       "pass":  true
                   },
                   {
                       "card":  "03",
-                      "verticalShiftPx":  -1,
-                      "diffPct":  3.83,
+                      "verticalShiftPx":  0,
+                      "diffPct":  4.2,
                       "pass":  true
                   },
                   {
                       "card":  "04",
                       "verticalShiftPx":  -1,
-                      "diffPct":  4.47,
+                      "diffPct":  4.54,
                       "pass":  true
                   },
                   {
                       "card":  "05",
                       "verticalShiftPx":  0,
-                      "diffPct":  3.2,
+                      "diffPct":  3.32,
                       "pass":  true
                   },
                   {
                       "card":  "06",
                       "verticalShiftPx":  -1,
-                      "diffPct":  3.99,
+                      "diffPct":  4.51,
                       "pass":  true
                   },
                   {
                       "card":  "07",
                       "verticalShiftPx":  0,
-                      "diffPct":  6.12,
+                      "diffPct":  6.59,
                       "pass":  true
                   },
                   {
                       "card":  "08",
-                      "verticalShiftPx":  0,
-                      "diffPct":  4.88,
+                      "verticalShiftPx":  -1,
+                      "diffPct":  4.9,
                       "pass":  true
                   },
                   {

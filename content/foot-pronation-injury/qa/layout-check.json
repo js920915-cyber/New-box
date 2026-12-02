@@ -15,8 +15,8 @@
     {
         "card":  "02",
         "size":  "1080x1350",
-        "contentBottom":  1210.1,
-        "bottomGap":  105.9,
+        "contentBottom":  1153.7,
+        "bottomGap":  162.3,
         "errors":  "",
         "fonts":  {
                       "headline":  "84px/850",
@@ -24,7 +24,6 @@
                       "item":  "48px/800",
                       "body":  "44px/500",
                       "strong":  "44px/750",
-                      "note":  "36px/500",
                       "key":  "56px/800",
                       "cite":  "30px/500"
                   }
@@ -32,8 +31,8 @@
     {
         "card":  "03",
         "size":  "1080x1350",
-        "contentBottom":  1206.4,
-        "bottomGap":  109.6,
+        "contentBottom":  1239.8,
+        "bottomGap":  76.2,
         "errors":  "",
         "fonts":  {
                       "headline":  "84px/850",
@@ -100,8 +99,8 @@
     {
         "card":  "07",
         "size":  "1080x1350",
-        "contentBottom":  1239.9,
-        "bottomGap":  76.1,
+        "contentBottom":  1229.9,
+        "bottomGap":  86.1,
         "errors":  "not centered: blab; not centered: bnum; not centered: blab; not centered: bnum",
         "fonts":  {
                       "headline":  "84px/850",
@@ -120,8 +119,8 @@
     {
         "card":  "08",
         "size":  "1080x1350",
-        "contentBottom":  1230.1,
-        "bottomGap":  85.9,
+        "contentBottom":  1160.7,
+        "bottomGap":  155.3,
         "errors":  "",
         "fonts":  {
                       "headline":  "84px/850",

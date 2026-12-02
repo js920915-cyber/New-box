@@ -1,6 +1,6 @@
 # 회내와 러닝 부상 — 시안 v5.4 (대표 구성 8장 + 3장 2쪽 = 9장)
 
-상태: **기획 합의 중 (대표 승인 전, 제작 금지)** · v5.1 Codex 검토 반영 → v5.2(3장 평가 2쪽) → v5.3(7장 러닝에서 하는 일) → **v5.4(7장 "자연스럽고 필요한 동작" 문장, 각도 숫자 뺌, Codex 검토 전)** · 2026-12-02 · 대화방 r-center-office/talk/2026-12-02-pronation-v5-review.md
+상태: **대표 승인(12-02) → 제작 완료** · v5.1 Codex 검토 반영 → v5.2(3장 평가 2쪽) → v5.3(7장 러닝에서 하는 일) → v5.4 → **제작 완료 9장(Codex 최종 검토 반영, 대표 검수 대기)** · 2026-12-02 · 대화방 r-center-office/talk/2026-12-02-pronation-v5-review.md
 구성: 대표 지시(2026-12-02) 8장 흐름 그대로. 장별 근거·원문 내용은 `research/evidence_notes.md`(공부용).
 이전 판: v3(9장) → v4 후보(Behling) → v5에서 대표 구성으로 재편. 대화방: r-center-office/talk/2026-12-01-pronation-cardnews-plan.md, 2026-12-02-pronation-behling-add.md
 
