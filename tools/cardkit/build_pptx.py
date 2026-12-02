@@ -3,7 +3,8 @@
 - 한 줄 = 한 텍스트 상자. 자동 줄바꿈(wrap=none)·자동 맞춤(noAutofit) 끔, 여백 0, 가운데 정렬·세로 가운데
 - 상자는 줄 중심을 기준으로 좌우 여유를 둬서 글자 폭이 조금 달라져도 중심축과 줄 수가 유지된다
 - 굵기는 굵게 버튼이 아니라 굵기별 고정 폰트 'RCardnews W{굵기}'로 지정(b=0). 한글은 ea 글꼴로 적용되므로 latin/ea/cs 모두 지정
-- 프레임·연한 박스·구분선은 실제 도형, 표지 사진은 보이는 영역만 잘라 넣은 이미지"""
+- 프레임·연한 박스·구분선·도식 등 글자 외 요소는 슬라이드 배경 이미지(<n>-bg.png)로 박제 → 글자 고칠 때 클릭되지 않는다(2026-12-03 대표)
+- 사진은 보이는 영역만 잘라 넣은 이미지(배경 위 별도 개체)"""
 import json, sys, zipfile
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -88,22 +89,17 @@ files, media = {}, []
 for i, card in enumerate(cards, 1):
     items, sid, rels = [], 2, ['<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>']
     shapes = card['shapes'] if isinstance(card['shapes'], list) else [card['shapes']]
+    media.append(card['bg']); bg_rid = f'rId{len(rels) + 1}'
+    rels.append(f'<Relationship Id="{bg_rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/{card["bg"]}"/>')
     for s in shapes:
         if s['type'] == 'photo':
             media.append(s['file']); rid = f'rId{len(rels) + 1}'
             rels.append(f'<Relationship Id="{rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/{s["file"]}"/>')
             items.append(picture(sid, rid, s))
-        elif s['type'] == 'box':
-            items.append(shape(sid, '연한 박스', s['x'], s['y'], s['w'], s['h'], fill=s['fill'], radius=s['radius']))
-        elif s['type'] == 'line':
-            items.append(shape(sid, '구분선', s['x'], s['y'], s['w'], s['h'], fill=s['fill']))
-        else:  # 인라인 SVG 화살표·도식 등은 자동 변환하지 않는다 → img(PNG/SVG 파일)로 넣거나 도형을 추가할 것
-            print(f'WARN card {card["card"]}: PPTX에 포함되지 않은 요소 {s.get("what", s["type"])} at ({round(s["x"])},{round(s["y"])})')
         sid += 1
-    items.append(shape(sid, 'B01 프레임', 34, 34, 1012, 1282, line=('#D0DCE5', 2), radius=28)); sid += 1
     for line in card['lines']:
         items.append(textbox(sid, line)); sid += 1
-    files[f'ppt/slides/slide{i}.xml'] = (HDR + f'<p:sld {NS}><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>'
+    files[f'ppt/slides/slide{i}.xml'] = (HDR + f'<p:sld {NS}><p:cSld><p:bg><p:bgPr><a:blipFill dpi="0" rotWithShape="1"><a:blip r:embed="{bg_rid}"/><a:srcRect/><a:stretch><a:fillRect/></a:stretch></a:blipFill><a:effectLst/></p:bgPr></p:bg>'
         f'<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/>'
         f'<a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>{"".join(items)}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>')
     files[f'ppt/slides/_rels/slide{i}.xml.rels'] = HDR + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + ''.join(rels) + '</Relationships>'

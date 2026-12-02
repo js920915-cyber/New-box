@@ -16,6 +16,8 @@ foreach ($html in Get-ChildItem $src -Filter '*.html' | Where-Object Name -match
   $m = [regex]::Match($dom, '<pre id="layers-out">(.*?)</pre>', 'Singleline')
   if (-not $m.Success) { throw "layers not found: $n (build.py가 tools/cardkit/layers.js를 포함했는지 확인)" }
   $data = [System.Net.WebUtility]::HtmlDecode($m.Groups[1].Value) | ConvertFrom-Json
+  # 배경(프레임·박스·선·도식 등 글자 외 전부)을 한 장 이미지로: PPTX 슬라이드 배경으로 넣어 클릭되지 않게 한다
+  & $chrome --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --allow-file-access-from-files --virtual-time-budget=4000 --window-size=1080,1350 "--screenshot=$(Join-Path $build "$n-bg.png")" "$url`?bg" 2>$null | Out-Null
   $i = 0
   foreach ($s in $data.shapes | Where-Object type -eq 'photo') {
     $i++
@@ -29,7 +31,7 @@ foreach ($html in Get-ChildItem $src -Filter '*.html' | Where-Object Name -match
     Remove-Item -LiteralPath $page
     $s | Add-Member -NotePropertyName file -NotePropertyValue "$n-photo$i.png" -Force
   }
-  $cards += [pscustomobject]@{card = $n; lines = $data.lines; shapes = $data.shapes}
+  $cards += [pscustomobject]@{card = $n; bg = "$n-bg.png"; lines = $data.lines; shapes = $data.shapes}
   "$n : $(@($data.lines).Count) lines, $(@($data.shapes).Count) shapes"
 }
 [IO.File]::WriteAllText((Join-Path $build 'layers.json'), ($cards | ConvertTo-Json -Depth 8), (New-Object Text.UTF8Encoding $false))
