@@ -3,9 +3,10 @@
 - 한 줄 = 한 텍스트 상자. 자동 줄바꿈(wrap=none)·자동 맞춤(noAutofit) 끔, 여백 0, 가운데 정렬·세로 가운데
 - 상자는 줄 중심을 기준으로 좌우 여유를 둬서 글자 폭이 조금 달라져도 중심축과 줄 수가 유지된다
 - 굵기는 굵게 버튼이 아니라 굵기별 고정 폰트 'RCardnews W{굵기}'로 지정(b=0). 한글은 ea 글꼴로 적용되므로 latin/ea/cs 모두 지정
-- 프레임·연한 박스·구분선·도식 등 글자 외 요소는 슬라이드 배경 이미지(<n>-bg.png)로 박제 → 글자 고칠 때 클릭되지 않는다(2026-12-03 대표)
-- 사진은 보이는 영역만 잘라 넣은 이미지(배경 위 별도 개체)"""
-import json, sys, zipfile
+- B01 테두리만 슬라이드 배경 이미지(<n>-bg.png)로 박제 → 클릭되지 않는다(2026-12-03 대표). 연한 박스·구분선은 실제 도형(대표가 직접 수정)
+- 사진은 보이는 영역만 잘라 넣은 이미지
+- 환경변수 CARDKIT_ONLY=07 이면 그 장만 담은 예시 PPTX(<slug>-express-07.pptx)를 만든다"""
+import json, os, sys, zipfile
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -20,6 +21,9 @@ PAD = 60  # 줄 상자 좌우 여유(px)
 Y_NUDGE = 0.06  # 세로 보정(글자 크기 대비), verify_pptx.ps1 실측으로 조정
 cards = json.loads((BUILD / 'layers.json').read_text(encoding='utf-8-sig'))
 as_list = lambda v: v if isinstance(v, list) else ([] if v is None else [v])  # PowerShell JSON은 1개짜리 배열을 객체로 쓴다
+ONLY = os.environ.get('CARDKIT_ONLY')
+if ONLY:
+    cards = [c for c in cards if c['card'] == ONLY]; OUT = OUT.with_name(f'{ROOT.name}-express-{ONLY}.pptx')
 for c in cards:
     c['shapes'] = as_list(c['shapes']); c['lines'] = as_list(c['lines'])
     for l in c['lines']:
@@ -96,6 +100,12 @@ for i, card in enumerate(cards, 1):
             media.append(s['file']); rid = f'rId{len(rels) + 1}'
             rels.append(f'<Relationship Id="{rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/{s["file"]}"/>')
             items.append(picture(sid, rid, s))
+        elif s['type'] == 'box':
+            items.append(shape(sid, '연한 박스', s['x'], s['y'], s['w'], s['h'], fill=s['fill'], radius=s['radius']))
+        elif s['type'] == 'line':
+            items.append(shape(sid, '구분선', s['x'], s['y'], s['w'], s['h'], fill=s['fill']))
+        else:  # 인라인 SVG 화살표·도식 등은 자동 변환하지 않는다 → img(PNG/SVG 파일)로 넣거나 도형을 추가할 것
+            print(f'WARN card {card["card"]}: PPTX에 포함되지 않은 요소 {s.get("what", s["type"])} at ({round(s["x"])},{round(s["y"])})')
         sid += 1
     for line in card['lines']:
         items.append(textbox(sid, line)); sid += 1

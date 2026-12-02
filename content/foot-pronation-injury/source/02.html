@@ -96,9 +96,9 @@ if (location.search.includes('qa')) (async () => {
   out.textContent = JSON.stringify({contentBottom: Math.round(bottom * 10) / 10, bottomGap: Math.round((1316 - bottom) * 10) / 10, errors, fonts});
   document.body.appendChild(out);
 })();
-</script><script>// ?bg 로 열면 PPTX 글자 상자(h1·p)와 사진을 숨긴 '배경' 화면이 된다 → 슬라이드 배경 이미지로 박제(클릭 안 됨)
+</script><script>// ?bg 로 열면 B01 테두리(.card-frame)만 남긴 화면이 된다 → PPTX 슬라이드 배경으로 박제(클릭 안 됨). 박스·선·글자는 편집 가능한 개체로 따로 넣는다
 if (location.search.includes('bg')) { const st = document.createElement('style');
-  st.textContent = '.card h1, .card p, .card h1 *, .card p * {color: transparent !important; text-shadow: none !important; -webkit-text-stroke: 0 !important} .card img {visibility: hidden !important}';
+  st.textContent = '.card > :not(.card-frame) {visibility: hidden !important}';
   document.head.appendChild(st); }
 // ?layers 로 열 때만 실행: PPTX용 줄 단위 텍스트(스타일 구간 포함)와 배경 도형/사진 좌표를 JSON으로 기록한다.
 if (location.search.includes('layers')) (async () => {
