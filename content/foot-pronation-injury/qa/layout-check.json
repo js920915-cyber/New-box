@@ -1,0 +1,152 @@
+﻿[
+    {
+        "card":  "01",
+        "size":  "1080x1350",
+        "contentBottom":  1183.8,
+        "bottomGap":  132.2,
+        "errors":  "",
+        "fonts":  {
+                      "headline":  "88px/850",
+                      "accent":  "88px/850",
+                      "note":  "36px/500",
+                      "body":  "44px/500"
+                  }
+    },
+    {
+        "card":  "02",
+        "size":  "1080x1350",
+        "contentBottom":  1210.1,
+        "bottomGap":  105.9,
+        "errors":  "",
+        "fonts":  {
+                      "headline":  "84px/850",
+                      "accent":  "84px/850",
+                      "item":  "48px/800",
+                      "body":  "44px/500",
+                      "strong":  "44px/750",
+                      "note":  "36px/500",
+                      "key":  "56px/800",
+                      "cite":  "30px/500"
+                  }
+    },
+    {
+        "card":  "03",
+        "size":  "1080x1350",
+        "contentBottom":  1206.4,
+        "bottomGap":  109.6,
+        "errors":  "",
+        "fonts":  {
+                      "headline":  "84px/850",
+                      "accent":  "84px/850",
+                      "note":  "36px/500",
+                      "P":  "30px/650",
+                      "step":  "40px/650",
+                      "strong":  "40px/750",
+                      "body":  "44px/500",
+                      "strong accent":  "44px/750",
+                      "cite":  "30px/500"
+                  }
+    },
+    {
+        "card":  "04",
+        "size":  "1080x1350",
+        "contentBottom":  1238.5,
+        "bottomGap":  77.5,
+        "errors":  "",
+        "fonts":  {
+                      "headline":  "84px/850",
+                      "accent":  "56px/800",
+                      "P":  "30px/650",
+                      "note":  "36px/500",
+                      "SPAN":  "36px/500",
+                      "key":  "56px/800",
+                      "body":  "44px/500",
+                      "strong":  "44px/750",
+                      "cite":  "30px/500"
+                  }
+    },
+    {
+        "card":  "05",
+        "size":  "1080x1350",
+        "contentBottom":  1235.1,
+        "bottomGap":  80.9,
+        "errors":  "",
+        "fonts":  {
+                      "headline":  "84px/850",
+                      "accent":  "56px/800",
+                      "note":  "36px/500",
+                      "item":  "48px/800",
+                      "key":  "56px/800",
+                      "cite":  "30px/500"
+                  }
+    },
+    {
+        "card":  "06",
+        "size":  "1080x1350",
+        "contentBottom":  1209.5,
+        "bottomGap":  106.5,
+        "errors":  "",
+        "fonts":  {
+                      "headline":  "84px/850",
+                      "accent":  "84px/850",
+                      "body":  "44px/500",
+                      "big accent":  "72px/850",
+                      "item":  "48px/800",
+                      "strong warn":  "44px/750",
+                      "note":  "36px/500",
+                      "cite":  "30px/500"
+                  }
+    },
+    {
+        "card":  "07",
+        "size":  "1080x1350",
+        "contentBottom":  1239.9,
+        "bottomGap":  76.1,
+        "errors":  "not centered: blab; not centered: bnum; not centered: blab; not centered: bnum",
+        "fonts":  {
+                      "headline":  "84px/850",
+                      "accent":  "56px/800",
+                      "item":  "48px/800",
+                      "note":  "36px/500",
+                      "blab":  "36px/750",
+                      "bnum":  "34px/800",
+                      "body":  "44px/500",
+                      "strong":  "44px/750",
+                      "strong warn":  "44px/750",
+                      "key":  "56px/800",
+                      "cite":  "30px/500"
+                  }
+    },
+    {
+        "card":  "08",
+        "size":  "1080x1350",
+        "contentBottom":  1230.1,
+        "bottomGap":  85.9,
+        "errors":  "",
+        "fonts":  {
+                      "headline":  "84px/850",
+                      "accent":  "56px/800",
+                      "item accent":  "48px/800",
+                      "body":  "44px/500",
+                      "strong":  "44px/750",
+                      "note":  "36px/500",
+                      "cite":  "30px/500"
+                  }
+    },
+    {
+        "card":  "09",
+        "size":  "1080x1350",
+        "contentBottom":  1192.9,
+        "bottomGap":  123.1,
+        "errors":  "",
+        "fonts":  {
+                      "headline":  "84px/850",
+                      "accent":  "84px/850",
+                      "body":  "44px/500",
+                      "chk":  "46px/750",
+                      "strong":  "44px/750",
+                      "item":  "48px/800",
+                      "note":  "36px/500"
+                  }
+    }
+]

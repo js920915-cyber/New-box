@@ -1,0 +1,64 @@
+﻿{
+    "pptx":  "C:\\Users\\jinso\\OneDrive\\문서\\AI-Secretary\\New-box\\content\\foot-pronation-injury\\adobe-express\\foot-pronation-injury-express.pptx",
+    "slides":  9,
+    "warnings":  [
+
+                 ],
+    "cards":  [
+                  {
+                      "card":  "01",
+                      "verticalShiftPx":  -1,
+                      "diffPct":  2.65,
+                      "pass":  true
+                  },
+                  {
+                      "card":  "02",
+                      "verticalShiftPx":  0,
+                      "diffPct":  5.31,
+                      "pass":  true
+                  },
+                  {
+                      "card":  "03",
+                      "verticalShiftPx":  -1,
+                      "diffPct":  3.83,
+                      "pass":  true
+                  },
+                  {
+                      "card":  "04",
+                      "verticalShiftPx":  -1,
+                      "diffPct":  4.47,
+                      "pass":  true
+                  },
+                  {
+                      "card":  "05",
+                      "verticalShiftPx":  0,
+                      "diffPct":  3.2,
+                      "pass":  true
+                  },
+                  {
+                      "card":  "06",
+                      "verticalShiftPx":  -1,
+                      "diffPct":  3.99,
+                      "pass":  true
+                  },
+                  {
+                      "card":  "07",
+                      "verticalShiftPx":  0,
+                      "diffPct":  6.12,
+                      "pass":  true
+                  },
+                  {
+                      "card":  "08",
+                      "verticalShiftPx":  0,
+                      "diffPct":  4.88,
+                      "pass":  true
+                  },
+                  {
+                      "card":  "09",
+                      "verticalShiftPx":  -1,
+                      "diffPct":  6.83,
+                      "pass":  true
+                  }
+              ],
+    "result":  "PASS"
+}
