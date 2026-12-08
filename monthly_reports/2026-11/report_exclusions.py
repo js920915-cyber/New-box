@@ -38,6 +38,21 @@ def route_exclusion_reason(rows):
     return None
 
 
+def visit_route(rows):
+    """Use the staff route, then a valid visitor entry when staff route is blank."""
+    for row in rows:
+        staff = str(row[37] or "")
+        match = re.search(r"방문\s*경로\s*[:：]?([^\r\n]*)", staff)
+        route = match.group(1).strip() if match else ""
+        if route and not route.startswith("이름"):
+            return route, "직원메모"
+    for row in rows:
+        route = str(row[35] or "").strip()
+        if route and not ROUTE_BLOCKED.search(route) and not FOUR_DIGITS.search(route):
+            return route, "예약자 입력정보8"
+    return "", "미기재"
+
+
 def booking_eligible(rows, excluded_names):
     """Keep a reservation only if neither person nor campaign rules exclude it."""
     return not any(row[7] in excluded_names or row[11] in excluded_names for row in rows) and not route_exclusion_reason(rows)

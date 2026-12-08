@@ -6,7 +6,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from openpyxl import load_workbook
-from report_exclusions import booking_eligible, consultation_bookings, parse_args, route_exclusion_reason
+from report_exclusions import booking_eligible, consultation_bookings, parse_args, route_exclusion_reason, visit_route
 
 
 def rows(path):
@@ -76,10 +76,11 @@ def bookings(path, excluded=None):
     complete = [(first_lines[id(rows[0])], rows[0]) for rows in eligible]
     missing = []
     channels = Counter()
+    route_sources = Counter()
     for line, row in complete:
-        match = re.search(r"방문\s*경로\s*[:：]?([^\r\n]*)", str(row[37] or ""))
-        route = match.group(1).strip() if match else ""
-        if not route or route.startswith("이름") or re.fullmatch(r"\d{4}", route) or re.search(r"레뷰|체험단", route):
+        route, source = visit_route([item for _, item in unique[row[0]]])
+        route_sources[source] += 1
+        if not route:
             missing.append(line)
         elif "블로그" in route or "인스타" in route:
             channels["블로그/인스타"] += 1
@@ -100,7 +101,7 @@ def bookings(path, excluded=None):
                          for items in unique.values())
     print("보고 대상 완료 예약:", eligible_count, "중복 정리 후 상담:", len(complete), "원본 취소 예약:", cancelled)
     print("금지 문구·네 자리 경로 코드 제외 예약:", campaign_excluded)
-    print("직원메모 방문경로:", dict(channels), "미기재:", len(missing))
+    print("방문경로(직원메모 우선, 입력정보8 보완):", dict(channels), "미기재:", len(missing), "입력정보8 보완:", route_sources["예약자 입력정보8"])
     print("미기재 Excel 행:", ",".join(map(str, missing)))
 
 
