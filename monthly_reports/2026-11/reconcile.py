@@ -1,0 +1,87 @@
+"""Local-only checks for monthly sales and booking exports; prints no customer names."""
+
+import re
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+from openpyxl import load_workbook
+
+
+def rows(path):
+    return list(load_workbook(path, read_only=True, data_only=True).active.values)
+
+
+def amount(value):
+    return value if isinstance(value, (int, float)) and not isinstance(value, bool) else 0
+
+
+def names(value):
+    normalized = re.sub(r"\[H\]|\(H\)", "", str(value or "")).strip()
+    return normalized.split("&") if "&" in normalized else [normalized]
+
+
+def sales(pos_path, bro_path):
+    pos, bro = rows(pos_path), rows(bro_path)
+    pos_totals, bro_totals = defaultdict(float), defaultdict(float)
+    pos_refs, bro_refs = defaultdict(list), defaultdict(list)
+    for line, row in enumerate(pos[1:], 2):
+        value = amount(row[5])
+        for name in names(row[4]):
+            pos_totals[name] += value / len(names(row[4]))
+            pos_refs[name].append(line)
+    for line, row in enumerate(bro[4:117], 5):
+        if not isinstance(row[6], (int, float)):
+            continue
+        name = names(row[2])[0]
+        bro_totals[name] += row[6]
+        bro_refs[name].append(line)
+    keys = set(pos_totals) | set(bro_totals)
+    print("상품결제단위 순액:", f"{sum(pos_totals.values()):,.0f}")
+    print("브로제이 가격 합계:", f"{sum(bro_totals.values()):,.0f}")
+    print("차액:", f"{sum(pos_totals.values()) - sum(bro_totals.values()):,.0f}")
+    print("고객별 일치:", sum(pos_totals[k] == bro_totals[k] for k in keys), "/", len(keys))
+    print("불일치: 순번, 상품결제단위 행, 브로제이 행, 차액")
+    for index, name in enumerate(sorted(k for k in keys if pos_totals[k] != bro_totals[k]), 1):
+        print(index, ",".join(map(str, pos_refs[name])) or "-", ",".join(map(str, bro_refs[name])) or "-", f"{pos_totals[name] - bro_totals[name]:,.0f}")
+    products = Counter(row[5] for row in bro[4:117] if isinstance(row[6], (int, float)))
+    print("브로제이 상품 건수:")
+    for product, count in products.items():
+        print(product or "상품명 미기재", count)
+
+
+def bookings(path):
+    unique = {}
+    for line, row in enumerate(rows(path)[3:], 4):
+        unique.setdefault(row[0], (line, row))
+    complete = [(line, row) for line, row in unique.values() if row[5] == "이용완료"]
+    missing = []
+    channels = Counter()
+    for line, row in complete:
+        match = re.search(r"방문\s*경로\s*[:：]?([^\r\n]*)", str(row[37] or ""))
+        route = match.group(1).strip() if match else ""
+        if not route or route.startswith("이름"):
+            missing.append(line)
+        elif "블로그" in route or "인스타" in route:
+            channels["블로그/인스타"] += 1
+        elif "지인" in route or "남편" in route:
+            channels["지인소개"] += 1
+        elif any(word in route for word in ("배너", "지나가", "같은 건물")):
+            channels["간판/배너/광고판"] += 1
+        elif any(word in route for word in ("인터넷", "검색", "네이버")):
+            channels["인터넷"] += 1
+        else:
+            channels["기타/검토"] += 1
+    print("완료 예약:", len(complete), "취소 예약:", len(unique) - len(complete))
+    print("직원메모 방문경로:", dict(channels), "미기재:", len(missing))
+    print("미기재 Excel 행:", ",".join(map(str, missing)))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 4:
+        raise SystemExit("사용법: python reconcile.py 상품결제단위.xlsx 브로제이.xlsx 예약자관리.xlsx")
+    for path in sys.argv[1:]:
+        if not Path(path).is_file():
+            raise SystemExit(f"파일 없음: {path}")
+    sales(sys.argv[1], sys.argv[2])
+    bookings(sys.argv[3])
