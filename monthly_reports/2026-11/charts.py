@@ -84,10 +84,19 @@ def block(fig, x, y, w, h, color):
     fig.add_artist(Rectangle((x, y), w, h, linewidth=0, facecolor=color, transform=fig.transFigure, zorder=2))
 
 
+def date_badge(fig, x, y, value, size, height):
+    """Size the date background from the rendered text, with equal side padding."""
+    font = font_manager.FontProperties(fname=str(FONT_BOLD), size=size)
+    text_width, _, _ = fig.canvas.get_renderer().get_text_width_height_descent(value, font, False)
+    side_padding = round(size * 1.8)
+    width = (text_width + 2 * side_padding) / fig.bbox.width
+    card(fig, x, y, width, height, "#E9F2FF", height / 2)
+    label(fig, x + side_padding / fig.bbox.width, y + height / 2, value, size, BLUE, "bold")
+
+
 def base(title, subtitle):
     fig = plt.figure(figsize=(16, 9), dpi=120, facecolor=BG)
-    card(fig, 0.040, 0.918, 0.200, 0.043, "#E9F2FF", 0.022)
-    label(fig, 0.062, 0.940, subtitle, 13, BLUE, "bold")
+    date_badge(fig, 0.040, 0.918, subtitle, 13, 0.043)
     label(fig, 0.042, 0.860, title, 34, NAVY, "bold")
     block(fig, 0.042, 0.811, 0.070, 0.006, "#1767C5")
     return fig
@@ -123,8 +132,7 @@ def consultation_infographic(markdown, output):
 
     # 960 × 1104 px: two monthly cards fit side by side on a 16:9 slide.
     fig = plt.figure(figsize=(8, 9.2), dpi=120, facecolor=BG)
-    card(fig, 0.038, 0.941, 0.280, 0.037, "#E9F2FF", 0.018)
-    label(fig, 0.060, 0.959, f"{period(markdown)} 기준", 11, BLUE, "bold")
+    date_badge(fig, 0.038, 0.941, f"{period(markdown)} 기준", 11, 0.037)
     label(fig, 0.960, 0.959, f"상담 {sum(consult)}건  ·  신규 등록 {sum(registered)}명", 11, BLUE, "bold", ha="right")
     label(fig, 0.040, 0.905, "부위별 상담·신규 등록", 25, NAVY, "bold")
     block(fig, 0.040, 0.868, 0.088, 0.004, "#1767C5")
@@ -222,8 +230,7 @@ def center_infographic(markdown, output):
     order = sorted(range(len(values)), key=lambda i: values[i], reverse=True)
     # Match the consultation card's 960 × 1104 px slide-friendly portrait ratio.
     fig = plt.figure(figsize=(8, 9.2), dpi=120, facecolor=BG)
-    card(fig, 0.038, 0.941, 0.280, 0.037, "#E9F2FF", 0.018)
-    label(fig, 0.060, 0.959, f"{period(markdown)} 기준", 11, BLUE, "bold")
+    date_badge(fig, 0.038, 0.941, f"{period(markdown)} 기준", 11, 0.037)
     label(fig, 0.960, 0.959, f"보유회원 {total}명", 11, BLUE, "bold", ha="right")
     label(fig, 0.040, 0.905, "보유회원 부위별 현황", 25, NAVY, "bold")
     block(fig, 0.040, 0.868, 0.088, 0.004, "#1767C5")
