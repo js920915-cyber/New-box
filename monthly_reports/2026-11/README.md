@@ -6,11 +6,14 @@
 
 - [11개 항목별 최종 집계 및 미해결 항목](statistics.md)
 - [다음 달 파일 처리 절차](WORKFLOW.md)
+- [매달 복사해서 쓸 요청문](../MONTHLY_REPORT_PROMPT.md)
 - [초기 매출 대조 기록](report.md)
 - `reconcile.py`: 원본 2개 Excel 파일을 로컬에서 재검산합니다. 출력에는 고객 이름을 표시하지 않습니다.
 - `member_counts.py`: 고객 명부 PDF의 담당자별 인원과 부위별 잠정 분류를 로컬에서 계산합니다. 출력에는 고객 이름과 진료 내용을 표시하지 않습니다.
 - `booking_options.py`: 네이버 예약의 옵션을 예약번호 기준으로 중복 제거해 셉니다.
 - `conversion.py`: 전달·당월 체험자와 수강권 구매자를 대조해 신규·재등록 후보를 셉니다.
+- `consultation_summary.py`: 매출기입장의 체험평가·달리기분석을 우선해 일반(방문)상담 잔여 건수를 셉니다.
+- `charts.py`: [부위별 상담·등록 그래픽](graphics/consultation_registration.png)과 [트레이너별 보유 카테고리 그래픽](graphics/trainer_categories.png)을 같은 형식으로 만듭니다.
 
 ## 다음 달 반복 방법
 

@@ -60,7 +60,7 @@ def bookings(path):
     for line, row in complete:
         match = re.search(r"방문\s*경로\s*[:：]?([^\r\n]*)", str(row[37] or ""))
         route = match.group(1).strip() if match else ""
-        if not route or route.startswith("이름"):
+        if not route or route.startswith("이름") or re.fullmatch(r"\d{4}", route) or re.search(r"레뷰|체험단", route):
             missing.append(line)
         elif "블로그" in route or "인스타" in route:
             channels["블로그/인스타"] += 1
