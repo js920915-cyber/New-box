@@ -146,7 +146,7 @@ def consultation_infographic(markdown, output):
 
     peak = max(range(len(rows)), key=lambda i: consult[i])
     peak_new = max(range(len(rows)), key=lambda i: registered[i])
-    insight(fig, 0.042, "상담 완료", f"{sum(consult)}건", "예약번호 기준 이용완료", BLUE, "#EAF3FF")
+    insight(fig, 0.042, "상담 완료", f"{sum(consult)}건", "동일 예약자·전화번호 중복 제외", BLUE, "#EAF3FF")
     insight(fig, 0.356, "상담 최다 부위", f"{categories[peak]} {consult[peak]}건", f"전체 상담의 {consult[peak]/sum(consult):.1%}", TEAL, "#E9F8F2")
     insight(fig, 0.670, "신규 등록 최다", f"{categories[peak_new]} {registered[peak_new]}명", "신규 등록은 잠정 집계", ORANGE, "#FFF3EA")
     label(fig, 0.042, 0.030, "※ 등록은 고객 명부와 매출기입장을 대조한 잠정 집계입니다.", 10, MUTED)
@@ -243,6 +243,42 @@ def center_infographic(markdown, output):
     plt.close(fig)
 
 
+def monthly_comparison_infographic(markdown, output):
+    section = re.search(r"(?ms)^### 트레이너별 월간 운영 비교표\n.*?(?=^## |\Z)", markdown)
+    if not section:
+        raise ValueError("트레이너별 월간 운영 비교표를 찾지 못했습니다.")
+    data = [[cell.strip().replace("**", "") for cell in line.strip("|").split("|")]
+            for line in section.group().splitlines() if line.startswith("|") and not line.startswith("|---")]
+    if len(data) != 8 or any(len(row) != 8 for row in data):
+        raise ValueError("월간 운영 비교표에 열 8개와 트레이너 6명·합계 1행이 필요합니다.")
+    rows = data[1:]
+    total = rows[-1]
+    for column in (1, 2, 4, 5, 6):
+        if sum(int(row[column]) for row in rows[:-1] if row[column] != "—") != int(total[column]):
+            raise ValueError(f"월간 운영 비교표 {data[0][column]} 합계가 다릅니다.")
+
+    fig = base("트레이너별 월간 운영 비교", f"{period(markdown)} 기준")
+    card(fig, 0.042, 0.269, 0.916, 0.510)
+    centers = (0.104, 0.241, 0.358, 0.466, 0.575, 0.687, 0.806, 0.916)
+    headers = ("트레이너", "전월 회원", "당월 회원", "증감", "체험 상담", "체험 등록", "재등록 표기", "전환율")
+    for x, heading in zip(centers, headers):
+        label(fig, x, 0.733, heading, 13, MUTED, "bold", ha="center")
+    block(fig, 0.066, 0.701, 0.868, 0.002, TRACK)
+    for i, row in enumerate(rows):
+        y = 0.659 - i * 0.055
+        is_total = i == len(rows) - 1
+        card(fig, 0.059, y - 0.024, 0.882, 0.048, "#1767C5" if is_total else ("#F2F6FC" if i % 2 == 0 else WHITE), 0.008)
+        for j, (x, value) in enumerate(zip(centers, row)):
+            color = WHITE if is_total else (ORANGE if j == 5 else BLUE if j in (2, 7) else INK)
+            label(fig, x, y, value, 16 if j == 0 else 15, color, "bold" if is_total or j in (0, 2, 5, 7) else "normal", ha="center")
+    insight(fig, 0.042, "당월 보유회원", f"{total[2]}명", "PDF 명부 기준 잠정", BLUE, "#EAF3FF")
+    insight(fig, 0.356, "체험 후 당월 등록", f"{total[5]}명", f"체험 상담 {total[4]}명 중", TEAL, "#E9F8F2")
+    insight(fig, 0.670, "체험 전환율", total[7], "당월 체험 등록 ÷ 체험 상담", ORANGE, "#FFF3EA")
+    label(fig, 0.042, 0.030, "※ 전월 124명은 제공된 표, 당월 121명은 PDF 잠정치입니다. 재등록은 매출기입장 표기 행 수입니다.", 10, MUTED)
+    fig.savefig(output, dpi=120, facecolor=BG)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     if len(sys.argv) != 3:
         raise SystemExit("사용법: python charts.py statistics.md graphics/")
@@ -252,3 +288,4 @@ if __name__ == "__main__":
     consultation_infographic(source, folder / "consultation_registration.png")
     trainer_infographic(source, folder / "trainer_categories.png")
     center_infographic(source, folder / "center_categories.png")
+    monthly_comparison_infographic(source, folder / "trainer_monthly_comparison.png")

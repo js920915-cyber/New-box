@@ -4,7 +4,7 @@ import sys
 from collections import Counter
 
 from openpyxl import load_workbook
-from report_exclusions import booking_eligible, parse_args
+from report_exclusions import booking_eligible, consultation_bookings, parse_args
 
 
 def main(path, excluded=None):
@@ -13,8 +13,7 @@ def main(path, excluded=None):
     reservations = {}
     for row in list(sheet.values)[3:]:
         reservations.setdefault(row[0], []).append(row)
-    complete = [rows for rows in reservations.values()
-                if rows[0][5] == "이용완료" and booking_eligible(rows, excluded)]
+    complete = consultation_bookings(reservations.values(), excluded)
     counts = Counter()
     for rows in complete:
         options = {row[17] for row in rows if row[17]}
@@ -29,7 +28,9 @@ def main(path, excluded=None):
         if len(options) > 1:
             counts["복수 옵션"] += 1
     cancelled = sum(rows[0][5] != "이용완료" for rows in reservations.values())
-    print("보고 대상 이용완료 예약:", len(complete), "원본 취소 예약:", cancelled)
+    eligible_count = sum(rows[0][5] == "이용완료" and booking_eligible(rows, excluded)
+                         for rows in reservations.values())
+    print("보고 대상 이용완료 예약:", eligible_count, "중복 정리 후 상담:", len(complete), "원본 취소 예약:", cancelled)
     for key, value in counts.items():
         print(key, value)
 

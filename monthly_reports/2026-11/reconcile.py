@@ -6,7 +6,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from openpyxl import load_workbook
-from report_exclusions import booking_eligible, parse_args, route_exclusion_reason
+from report_exclusions import booking_eligible, consultation_bookings, parse_args, route_exclusion_reason
 
 
 def rows(path):
@@ -71,8 +71,9 @@ def bookings(path, excluded=None):
     unique = {}
     for line, row in enumerate(rows(path)[3:], 4):
         unique.setdefault(row[0], []).append((line, row))
-    complete = [(items[0][0], items[0][1]) for items in unique.values()
-                if items[0][1][5] == "이용완료" and booking_eligible([row for line, row in items], excluded)]
+    eligible = consultation_bookings(([row for line, row in items] for items in unique.values()), excluded)
+    first_lines = {id(items[0][1]): items[0][0] for items in unique.values()}
+    complete = [(first_lines[id(rows[0])], rows[0]) for rows in eligible]
     missing = []
     channels = Counter()
     for line, row in complete:
@@ -95,7 +96,9 @@ def bookings(path, excluded=None):
                             and not any(row[7] in excluded or row[11] in excluded for line, row in items)
                             and route_exclusion_reason([row for line, row in items]) is not None
                             for items in unique.values())
-    print("보고 대상 완료 예약:", len(complete), "원본 취소 예약:", cancelled)
+    eligible_count = sum(items[0][1][5] == "이용완료" and booking_eligible([row for line, row in items], excluded)
+                         for items in unique.values())
+    print("보고 대상 완료 예약:", eligible_count, "중복 정리 후 상담:", len(complete), "원본 취소 예약:", cancelled)
     print("금지 문구·네 자리 경로 코드 제외 예약:", campaign_excluded)
     print("직원메모 방문경로:", dict(channels), "미기재:", len(missing))
     print("미기재 Excel 행:", ",".join(map(str, missing)))

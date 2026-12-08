@@ -14,7 +14,7 @@
 - `conversion.py`: 전달·당월 체험자와 수강권 구매자를 대조해 신규·재등록 후보를 셉니다.
 - `consultation_summary.py`: 매출기입장의 체험평가·달리기분석을 우선해 일반(방문)상담 잔여 건수를 셉니다.
 - `report_exclusions.py`: 사용자가 지정한 회원을 당월 보고에서 제외할 때 Git에 올리지 않는 `private/exclusions.txt`를 읽습니다. 원본 매출 대조와 보고용 통계는 구분합니다.
-- `charts.py`: [부위별 상담·등록](graphics/consultation_registration.png), [트레이너별 보유 카테고리](graphics/trainer_categories.png), [센터 보유회원 부위별 현황](graphics/center_categories.png)을 같은 인포그래픽 형식으로 만듭니다.
+- `charts.py`: [부위별 상담·등록](graphics/consultation_registration.png), [트레이너별 월간 운영 비교](graphics/trainer_monthly_comparison.png), [트레이너별 보유 카테고리](graphics/trainer_categories.png), [센터 보유회원 부위별 현황](graphics/center_categories.png)을 같은 인포그래픽 형식으로 만듭니다.
 
 ## 다음 달 반복 방법
 
@@ -28,5 +28,5 @@
 
 - 매출은 두 파일 모두 세금 포함 결제금액으로 비교합니다. 브로제이의 `매출금액`은 공급가액이므로 상품결제단위 `거래금액`과 직접 비교하지 않습니다.
 - 상품결제단위의 음수 거래는 환불·취소를 포함한 순액에 반영합니다.
-- 예약자관리 파일은 같은 예약번호가 옵션 행과 기본 행에 반복되므로 예약번호당 1건으로 셉니다. 취소는 방문경로 집계에서 제외합니다.
+- 예약자관리 파일은 같은 예약번호가 옵션 행과 기본 행에 반복되므로 먼저 예약번호당 1건으로 합칩니다. 예약번호가 달라도 완료 예약의 예약자 이름과 전화번호가 모두 같으면 최초 1건만 상담으로 셉니다. 취소와 후속 결제·등록 예약은 상담·방문경로에서 제외합니다.
 - 방문경로는 `직원메모`의 `방문경로:` 뒤 첫 줄을 우선합니다. 비어 있거나 다음 템플릿 항목으로 넘어가면 미기재로 표시합니다. 예약자 입력 정보는 별도 참고로 두고 자동 대체하지 않습니다.

@@ -3,7 +3,7 @@
 import sys
 
 from openpyxl import load_workbook
-from report_exclusions import booking_eligible, parse_args
+from report_exclusions import consultation_bookings, parse_args
 
 
 def main(sales_path, booking_path, excluded=None):
@@ -13,15 +13,14 @@ def main(sales_path, booking_path, excluded=None):
     reservations = {}
     for row in booked:
         reservations.setdefault(row[0], []).append(row)
-    completed = sum(rows[0][5] == "이용완료" and booking_eligible(rows, excluded)
-                    for rows in reservations.values())
+    completed = len(consultation_bookings(reservations.values(), excluded))
     trial = sum(row[5] == "평가&체험" and row[2] not in excluded and isinstance(row[6], (int, float)) for row in sales)
     running = sum(row[5] == "3D 달리기분석" and row[2] not in excluded and isinstance(row[6], (int, float)) for row in sales)
     general = completed - trial - running
     if general < 0:
         raise SystemExit("매출 상담 건수가 완료 예약 건수를 넘습니다. 총계 기준을 확인하세요.")
-    print(f"완료 예약 {completed}건 = 체험평가 {trial}건 + 달리기분석 {running}건 + 일반(방문)상담 {general}건")
-    print("체험평가·달리기분석은 매출기입장 결제 행, 일반상담은 완료 예약에서 차감한 잔여 건수입니다.")
+    print(f"중복 정리 후 상담 {completed}건 = 체험평가 {trial}건 + 달리기분석 {running}건 + 일반(방문)상담 {general}건")
+    print("체험평가·달리기분석은 매출기입장 결제 행, 일반상담은 중복 정리 후 상담에서 차감한 잔여 건수입니다.")
 
 
 if __name__ == "__main__":

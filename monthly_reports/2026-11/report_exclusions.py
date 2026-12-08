@@ -41,3 +41,25 @@ def route_exclusion_reason(rows):
 def booking_eligible(rows, excluded_names):
     """Keep a reservation only if neither person nor campaign rules exclude it."""
     return not any(row[7] in excluded_names or row[11] in excluded_names for row in rows) and not route_exclusion_reason(rows)
+
+
+def consultation_bookings(reservations, excluded_names):
+    """Keep the first completed booking for each exact name and phone pair.
+
+    Reservations must be ordered by their first Excel row. The later booking is
+    treated as a registration record, even when its reservation number differs.
+    A missing phone never supplies evidence for merging two people.
+    """
+    seen = set()
+    result = []
+    for rows in reservations:
+        if rows[0][5] != "이용완료" or not booking_eligible(rows, excluded_names):
+            continue
+        name, phone = str(rows[0][7] or "").strip(), str(rows[0][8] or "").strip()
+        key = (name, phone) if name and phone else None
+        if key is not None and key in seen:
+            continue
+        if key is not None:
+            seen.add(key)
+        result.append(rows)
+    return result
