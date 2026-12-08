@@ -222,9 +222,9 @@ def center_infographic(markdown, output):
     order = sorted(range(len(values)), key=lambda i: values[i], reverse=True)
     # Match the consultation card's 960 × 1104 px slide-friendly portrait ratio.
     fig = plt.figure(figsize=(8, 9.2), dpi=120, facecolor=BG)
-    card(fig, 0.038, 0.941, 0.382, 0.037, "#E9F2FF", 0.018)
-    label(fig, 0.059, 0.959, f"{period(markdown)} 기준", 11, BLUE, "bold")
-    label(fig, 0.958, 0.959, f"보유회원 {total}명", 11, BLUE, "bold", ha="right")
+    card(fig, 0.038, 0.941, 0.280, 0.037, "#E9F2FF", 0.018)
+    label(fig, 0.060, 0.959, f"{period(markdown)} 기준", 11, BLUE, "bold")
+    label(fig, 0.960, 0.959, f"보유회원 {total}명", 11, BLUE, "bold", ha="right")
     label(fig, 0.040, 0.905, "보유회원 부위별 현황", 25, NAVY, "bold")
     block(fig, 0.040, 0.868, 0.088, 0.004, "#1767C5")
 
@@ -300,7 +300,6 @@ def monthly_comparison_infographic(markdown, output):
     insight(fig, 0.042, "당월 보유회원", f"{total[2]}명", "PDF 명부 기준 잠정", BLUE, "#EAF3FF")
     insight(fig, 0.356, "체험 후 당월 등록", f"{total[5]}명", f"체험 상담 {total[4]}명 중", TEAL, "#E9F8F2")
     insight(fig, 0.670, "체험 전환율", total[7], "당월 체험 등록 ÷ 체험 상담", ORANGE, "#FFF3EA")
-    label(fig, 0.042, 0.030, f"※ 전월 {total[1]}명은 제공된 표, 당월 {total[2]}명은 PDF 잠정치입니다. 재등록은 매출기입장 표기 행 수입니다.", 10, MUTED)
     fig.savefig(output, dpi=120, facecolor=BG)
     plt.close(fig)
 
