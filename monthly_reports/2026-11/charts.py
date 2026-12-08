@@ -40,6 +40,13 @@ BLUE = "#3768A7"
 ORANGE = "#E59A36"
 TEAL = "#168C86"
 TRACK = "#E8EDF3"
+TRAINER_TITLES = {"남용": "대표", "조진솔": "팀장", "오원빈": "주임"}
+
+
+def trainer_display_name(name):
+    return f"{name} {TRAINER_TITLES.get(name, '팀원')}"
+
+
 def table(markdown, heading):
     match = re.search(rf"(?ms)^## {re.escape(heading)}(?=\s|$).*?(?=^## |\Z)", markdown)
     if not match:
@@ -110,12 +117,21 @@ def bar(fig, x, y, width, height, value, maximum, color):
 
 def insight(fig, x, title, value, note, accent, tint):
     card(fig, x, 0.071, 0.288, 0.151, tint, 0.022)
-    fig.add_artist(Circle((x + 0.038, 0.167), 0.021, transform=fig.transFigure,
+    fig.add_artist(Circle((x + 0.038, 0.179), 0.021, transform=fig.transFigure,
                           facecolor=accent, alpha=0.16, edgecolor="none", zorder=2))
-    label(fig, x + 0.028, 0.167, "●", 18, accent)
-    label(fig, x + 0.075, 0.176, title, 14, INK, "bold")
-    label(fig, x + 0.075, 0.127, value, 23, accent, "bold")
-    label(fig, x + 0.075, 0.089, note, 11, MUTED)
+    label(fig, x + 0.028, 0.179, "●", 18, accent)
+    label(fig, x + 0.075, 0.188, title, 14, INK, "bold")
+    label(fig, x + 0.075, 0.139, value, 23, accent, "bold")
+    label(fig, x + 0.075, 0.101, note, 11, MUTED)
+
+
+def portrait_insight(fig, x, title, value, color, value_size, note=None):
+    """Center two or three lines vertically in a portrait insight card."""
+    title_y, value_y = (0.198, 0.150) if note else (0.177, 0.128)
+    label(fig, x + 0.018, title_y, title, 11 if value_size >= 18 else 10, INK, "bold")
+    label(fig, x + 0.018, value_y, value, value_size, color, "bold")
+    if note:
+        label(fig, x + 0.018, 0.108, note, 9, MUTED)
 
 
 def consultation_infographic(markdown, output):
@@ -164,13 +180,10 @@ def consultation_infographic(markdown, output):
     label(fig, 0.046, 0.251, "핵심 포인트", 17, NAVY, "bold")
     for x, tint in ((0.042, "#EAF3FF"), (0.354, "#E9F8F2"), (0.666, "#FFF3EA")):
         card(fig, x, 0.087, 0.292, 0.137, tint, 0.016)
-    label(fig, 0.060, 0.194, "상담 완료", 11, INK, "bold")
-    label(fig, 0.060, 0.143, f"{sum(consult)}건", 22, BLUE, "bold")
-    label(fig, 0.372, 0.194, "상담 최다 부위", 11, INK, "bold")
-    label(fig, 0.372, 0.143, f"{categories[peak]} {consult[peak]}건", 18, TEAL, "bold")
-    label(fig, 0.372, 0.105, f"전체 상담의 {consult[peak]/sum(consult):.1%}", 9, MUTED)
-    label(fig, 0.684, 0.194, "신규 등록 최다", 11, INK, "bold")
-    label(fig, 0.684, 0.143, f"{categories[peak_new]} {registered[peak_new]}명", 18, ORANGE, "bold")
+    portrait_insight(fig, 0.042, "상담 완료", f"{sum(consult)}건", BLUE, 22)
+    portrait_insight(fig, 0.354, "상담 최다 부위", f"{categories[peak]} {consult[peak]}건", TEAL, 18,
+                     f"전체 상담의 {consult[peak]/sum(consult):.1%}")
+    portrait_insight(fig, 0.666, "신규 등록 최다", f"{categories[peak_new]} {registered[peak_new]}명", ORANGE, 18)
     fig.savefig(output, dpi=120, facecolor=BG)
     plt.close(fig)
 
@@ -196,11 +209,10 @@ def trainer_infographic(markdown, output):
     maximum = max(max(row) for row in values)
     xs = [0.042, 0.356, 0.670]
     ys = [0.470, 0.090]
-    titles = {"남용": "대표", "조진솔": "팀장", "오원빈": "주임"}
     for index, (trainer, counts, total) in enumerate(zip(trainers, values, totals)):
         x, y = xs[index % 3], ys[index // 3]
         card(fig, x, y, 0.288, 0.320)
-        label(fig, x + 0.020, y + 0.280, f"{trainer} {titles.get(trainer, '팀원')}", 18, INK, "bold")
+        label(fig, x + 0.020, y + 0.280, trainer_display_name(trainer), 18, INK, "bold")
         label(fig, x + 0.266, y + 0.280, f"{total}명", 21, BLUE, "bold", ha="right")
         block(fig, x + 0.018, y + 0.249, 0.250, 0.002, TRACK)
         major = max(range(len(counts)), key=lambda i: counts[i])
@@ -264,14 +276,11 @@ def center_infographic(markdown, output):
     label(fig, 0.046, 0.251, "핵심 포인트", 17, NAVY, "bold")
     for x, tint in ((0.042, "#EAF3FF"), (0.354, "#E9F8F2"), (0.666, "#FFF3EA")):
         card(fig, x, 0.087, 0.292, 0.137, tint, 0.016)
-    label(fig, 0.060, 0.194, "명단 기준 보유회원", 10, INK, "bold")
-    label(fig, 0.060, 0.143, f"{total}명", 22, BLUE, "bold")
-    label(fig, 0.372, 0.194, "최다 분포 부위", 10, INK, "bold")
-    label(fig, 0.372, 0.143, f"{categories[order[0]]} {values[order[0]]}명", 18, TEAL, "bold")
-    label(fig, 0.372, 0.105, f"전체 회원의 {values[order[0]]/total:.1%}", 9, MUTED)
-    label(fig, 0.684, 0.194, "상위 3개 부위 비중", 10, INK, "bold")
-    label(fig, 0.684, 0.143, f"{top_share:.1%}", 20, ORANGE, "bold")
-    label(fig, 0.684, 0.105, " · ".join(categories[i] for i in top_three), 9, MUTED)
+    portrait_insight(fig, 0.042, "명단 기준 보유회원", f"{total}명", BLUE, 22)
+    portrait_insight(fig, 0.354, "최다 분포 부위", f"{categories[order[0]]} {values[order[0]]}명", TEAL, 18,
+                     f"전체 회원의 {values[order[0]]/total:.1%}")
+    portrait_insight(fig, 0.666, "상위 3개 부위 비중", f"{top_share:.1%}", ORANGE, 20,
+                     " · ".join(categories[i] for i in top_three))
     fig.savefig(output, dpi=120, facecolor=BG)
     plt.close(fig)
 
@@ -292,7 +301,7 @@ def monthly_comparison_infographic(markdown, output):
 
     fig = base("트레이너별 월간 운영 비교", f"{period(markdown)} 기준")
     card(fig, 0.042, 0.269, 0.916, 0.510)
-    centers = (0.104, 0.241, 0.358, 0.466, 0.575, 0.687, 0.806, 0.916)
+    centers = (0.104, 0.241, 0.358, 0.466, 0.575, 0.687, 0.806, 0.901)
     headers = ("트레이너", "전월 회원", "당월 회원", "증감", "체험 상담", "체험 등록", "재등록 표기", "전환율")
     for x, heading in zip(centers, headers):
         label(fig, x, 0.733, heading, 13, MUTED, "bold", ha="center")
@@ -302,6 +311,8 @@ def monthly_comparison_infographic(markdown, output):
         is_total = i == len(rows) - 1
         card(fig, 0.059, y - 0.024, 0.882, 0.048, "#1767C5" if is_total else ("#F2F6FC" if i % 2 == 0 else WHITE), 0.008)
         for j, (x, value) in enumerate(zip(centers, row)):
+            if j == 0 and not is_total:
+                value = trainer_display_name(value)
             color = WHITE if is_total else (ORANGE if j == 5 else BLUE if j in (2, 7) else INK)
             label(fig, x, y, value, 16 if j == 0 else 15, color, "bold" if is_total or j in (0, 2, 5, 7) else "normal", ha="center")
     insight(fig, 0.042, "당월 보유회원", f"{total[2]}명", "PDF 명부 기준 잠정", BLUE, "#EAF3FF")
