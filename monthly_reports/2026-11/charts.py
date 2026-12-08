@@ -1,4 +1,4 @@
-"""Build two repeatable 1920x1080 infographics from the monthly statistics tables."""
+"""Build three repeatable 1920x1080 infographics from the monthly statistics tables."""
 
 import os
 import re
@@ -16,20 +16,25 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
-from matplotlib.patches import FancyBboxPatch, Rectangle
+from matplotlib.patches import Circle, FancyBboxPatch, Rectangle
 
 
-FONT_PATH = Path(__file__).resolve().parents[2] / "templates" / "fonts" / "NotoSansKR-VF.ttf"
-if not FONT_PATH.is_file():
-    raise FileNotFoundError(f"한글 폰트를 찾지 못했습니다: {FONT_PATH}")
-font_manager.fontManager.addfont(str(FONT_PATH))
-plt.rcParams["font.family"] = font_manager.FontProperties(fname=str(FONT_PATH)).get_name()
+FONT_DIR = Path(__file__).resolve().parents[2] / "templates" / "fonts"
+FONT_MEDIUM = FONT_DIR / "RCardnews-W500.ttf"
+FONT_BOLD = FONT_DIR / "RCardnews-W700.ttf"
+for font_path in (FONT_MEDIUM, FONT_BOLD):
+    if not font_path.is_file():
+        raise FileNotFoundError(f"한글 폰트를 찾지 못했습니다: {font_path}")
+    font_manager.fontManager.addfont(str(font_path))
+MEDIUM = font_manager.FontProperties(fname=str(FONT_MEDIUM))
+BOLD = font_manager.FontProperties(fname=str(FONT_BOLD))
+plt.rcParams["font.family"] = MEDIUM.get_name()
 plt.rcParams["axes.unicode_minus"] = False
 
 NAVY = "#172D4B"
 INK = "#20334E"
 MUTED = "#66788D"
-BG = "#F2F5F9"
+BG = "#F8FAFE"
 WHITE = "#FFFFFF"
 BLUE = "#3768A7"
 ORANGE = "#E59A36"
@@ -66,10 +71,13 @@ def period(markdown):
 
 
 def label(fig, x, y, value, size=15, color=INK, weight="normal", ha="left", va="center"):
-    fig.text(x, y, str(value), fontsize=size, color=color, fontweight=weight, ha=ha, va=va)
+    fig.text(x, y, str(value), fontsize=size, color=color, fontproperties=BOLD if weight == "bold" else MEDIUM, ha=ha, va=va)
 
 
 def card(fig, x, y, w, h, color=WHITE, radius=0.018, edge=None):
+    fig.add_artist(FancyBboxPatch((x + 0.003, y - 0.006), w, h,
+                   boxstyle=f"round,pad=0,rounding_size={radius}", linewidth=0,
+                   facecolor="#DDE6F2", alpha=0.45, transform=fig.transFigure, zorder=0))
     fig.add_artist(
         FancyBboxPatch(
             (x, y), w, h,
@@ -89,10 +97,10 @@ def block(fig, x, y, w, h, color):
 
 def base(title, subtitle):
     fig = plt.figure(figsize=(16, 9), dpi=120, facecolor=BG)
-    block(fig, 0, 0.80, 1, 0.20, NAVY)
-    block(fig, 0.055, 0.827, 0.008, 0.115, ORANGE)
-    label(fig, 0.081, 0.921, title, 31, WHITE, "bold")
-    label(fig, 0.081, 0.855, subtitle, 16, "#C9D5E4")
+    card(fig, 0.040, 0.918, 0.200, 0.043, "#E9F2FF", 0.022)
+    label(fig, 0.062, 0.940, subtitle, 13, BLUE, "bold")
+    label(fig, 0.042, 0.860, title, 34, NAVY, "bold")
+    block(fig, 0.042, 0.811, 0.070, 0.006, "#1767C5")
     return fig
 
 
@@ -102,6 +110,27 @@ def metric(fig, x, title, value, note, accent):
     label(fig, x + 0.038, 0.738, title, 14, MUTED)
     label(fig, x + 0.038, 0.700, value, 28, INK, "bold")
     label(fig, x + 0.255, 0.697, note, 12, MUTED, ha="right")
+
+
+def donut(fig, values, colors, box, total, caption):
+    ax = fig.add_axes(box, zorder=5)
+    ax.pie(values, colors=colors, startangle=90, counterclock=False,
+           wedgeprops={"width": 0.34, "edgecolor": WHITE, "linewidth": 2})
+    ax.set(aspect="equal")
+    ax.axis("off")
+    x, y, w, h = box
+    label(fig, x + w/2, y + h/2 + 0.025, caption, 14, NAVY, "bold", ha="center")
+    label(fig, x + w/2, y + h/2 - 0.035, f"{total}명" if caption == "보유회원" else f"{total}건", 31, NAVY, "bold", ha="center")
+
+
+def insight(fig, x, title, value, note, accent, tint):
+    card(fig, x, 0.071, 0.288, 0.151, tint, 0.022)
+    fig.add_artist(Circle((x + 0.038, 0.167), 0.021, transform=fig.transFigure,
+                          facecolor=accent, alpha=0.16, edgecolor="none", zorder=2))
+    label(fig, x + 0.028, 0.167, "●", 18, accent)
+    label(fig, x + 0.075, 0.176, title, 14, INK, "bold")
+    label(fig, x + 0.075, 0.127, value, 23, accent, "bold")
+    label(fig, x + 0.075, 0.089, note, 11, MUTED)
 
 
 def consultation_infographic(markdown, output):
@@ -116,45 +145,37 @@ def consultation_infographic(markdown, output):
     if total_row is None or (number(total_row[1]), number(total_row[2])) != (sum(consult), sum(registered)):
         raise ValueError("부위별 상담·등록 표의 합계가 다릅니다.")
 
-    fig = base("부위별 상담 및 신규 등록", f"{period(markdown)}  /  월간 보고 인포그래픽")
-    metric(fig, 0.055, "상담 예약", f"{sum(consult)}건", "완료 예약", BLUE)
-    metric(fig, 0.360, "신규 등록", f"{sum(registered)}명", "잠정 집계", ORANGE)
-    peak = max(range(len(rows)), key=lambda i: consult[i])
-    metric(fig, 0.665, "상담 최다 부위", f"{categories[peak]} {consult[peak]}건", f"신규 등록 {registered[peak]}명", TEAL)
+    fig = base("부위별 상담 및 신규 등록 현황", f"{period(markdown)} 기준")
+    card(fig, 0.042, 0.271, 0.392, 0.505)
+    card(fig, 0.452, 0.271, 0.506, 0.505)
+    label(fig, 0.065, 0.736, "상담 부위 구성", 19, NAVY, "bold")
+    palette = [COLORS.get(c, "#B9C3D1") for c in categories]
+    donut(fig, consult, palette, [0.075, 0.314, 0.321, 0.377], sum(consult), "상담 완료")
+    label(fig, 0.232, 0.296, f"상담 {sum(consult)}건 기준 · 주된 이유 1개", 11, MUTED, ha="center")
 
-    card(fig, 0.055, 0.115, 0.610, 0.515)
-    label(fig, 0.080, 0.592, "주요 부위별 비교", 20, INK, "bold")
-    block(fig, 0.341, 0.588, 0.012, 0.012, BLUE)
-    label(fig, 0.360, 0.594, "상담", 13, MUTED)
-    block(fig, 0.429, 0.588, 0.012, 0.012, ORANGE)
-    label(fig, 0.448, 0.594, "신규 등록", 13, MUTED)
-    max_value = max(consult)
+    label(fig, 0.477, 0.738, "부위", 13, MUTED, "bold")
+    label(fig, 0.785, 0.738, "상담(건)", 13, MUTED, "bold", ha="right")
+    label(fig, 0.929, 0.738, "등록(명)", 13, MUTED, "bold", ha="right")
+    block(fig, 0.475, 0.709, 0.454, 0.002, TRACK)
     for i, (category, count, new) in enumerate(zip(categories, consult, registered)):
-        y = 0.533 - i * 0.0515
-        label(fig, 0.080, y - 0.005, category, 14)
-        block(fig, 0.230, y + 0.006, 0.290, 0.010, TRACK)
-        if count:
-            block(fig, 0.230, y + 0.006, 0.290 * count / max_value, 0.010, BLUE)
-        block(fig, 0.230, y - 0.014, 0.290, 0.010, TRACK)
-        if new:
-            block(fig, 0.230, y - 0.014, 0.290 * new / max_value, 0.010, ORANGE)
-        label(fig, 0.539, y + 0.011, count, 13, BLUE, "bold")
-        label(fig, 0.539, y - 0.010, new, 13, ORANGE, "bold")
+        y = 0.688 - i * 0.0475
+        if i % 2 == 0:
+            card(fig, 0.465, y - 0.021, 0.480, 0.043, "#F4F7FC", 0.008)
+        fig.add_artist(Circle((0.486, y), 0.010, color=palette[i], transform=fig.transFigure, zorder=3))
+        label(fig, 0.507, y, category, 14, INK, "bold" if count == max(consult) else "normal")
+        label(fig, 0.785, y, count, 15, BLUE, "bold", ha="right")
+        label(fig, 0.929, y, new, 15, ORANGE, "bold", ha="right")
+    block(fig, 0.465, 0.281, 0.480, 0.045, "#1767C5")
+    label(fig, 0.507, 0.303, "합계", 15, WHITE, "bold")
+    label(fig, 0.785, 0.303, sum(consult), 16, WHITE, "bold", ha="right")
+    label(fig, 0.929, 0.303, sum(registered), 16, WHITE, "bold", ha="right")
 
-    card(fig, 0.688, 0.115, 0.257, 0.515)
-    label(fig, 0.714, 0.590, "한눈에 보기", 20, INK, "bold")
-    label(fig, 0.714, 0.530, f"상담 최다  {categories[peak]}", 14, MUTED)
-    label(fig, 0.714, 0.474, f"{consult[peak]}건", 32, TEAL, "bold")
-    label(fig, 0.714, 0.420, f"전체 상담의 {consult[peak] / sum(consult):.0%}", 13, MUTED)
-    block(fig, 0.714, 0.386, 0.202, 0.002, TRACK)
+    peak = max(range(len(rows)), key=lambda i: consult[i])
     peak_new = max(range(len(rows)), key=lambda i: registered[i])
-    label(fig, 0.714, 0.344, f"신규 등록 최다  {categories[peak_new]}", 14, MUTED)
-    label(fig, 0.714, 0.293, f"{registered[peak_new]}명", 29, ORANGE, "bold")
-    unclassified = consult[categories.index("미분류")] if "미분류" in categories else 0
-    label(fig, 0.714, 0.221, f"부위 미분류 상담 {unclassified}건", 13, MUTED)
-    label(fig, 0.714, 0.182, "등록 분류는 잠정 집계", 12, MUTED)
-
-    label(fig, 0.055, 0.071, f"기준  상담: 완료 예약 {sum(consult)}건의 주된 이유 1개  ·  등록: 신규 잠정 {sum(registered)}명  ·  막대는 동일 눈금", 13, MUTED)
+    insight(fig, 0.042, "상담 완료", f"{sum(consult)}건", "예약번호 기준 이용완료", BLUE, "#EAF3FF")
+    insight(fig, 0.356, "상담 최다 부위", f"{categories[peak]} {consult[peak]}건", f"전체 상담의 {consult[peak]/sum(consult):.1%}", TEAL, "#E9F8F2")
+    insight(fig, 0.670, "신규 등록 최다", f"{categories[peak_new]} {registered[peak_new]}명", "신규 등록은 잠정 집계", ORANGE, "#FFF3EA")
+    label(fig, 0.042, 0.030, "※ 등록은 고객 명부와 매출기입장을 대조한 잠정 집계입니다.", 10, MUTED)
     fig.savefig(output, dpi=120, facecolor=BG)
     plt.close(fig)
 
@@ -175,39 +196,79 @@ def trainer_infographic(markdown, output):
     if total_row is None or [number(v) for v in total_row[1:]] != [*column_sums, sum(totals)]:
         raise ValueError("카테고리 합계가 다릅니다.")
 
-    fig = base("트레이너별 보유회원 카테고리", f"{period(markdown)}  /  월간 보고 인포그래픽")
-    metric(fig, 0.055, "명단 기준 보유회원", f"{sum(totals)}명", "PDF 잠정 집계", TEAL)
-    metric(fig, 0.360, "담당 트레이너", f"{len(trainers)}명", "수업횟수 제외", BLUE)
-    top = max(range(len(rows)), key=lambda i: totals[i])
-    metric(fig, 0.665, "보유회원 최다", f"{trainers[top]} {totals[top]}명", "명단 기준", ORANGE)
-
-    xs = [0.055, 0.360, 0.665]
-    ys = [0.390, 0.140]
+    fig = base("트레이너별 보유회원 부위 현황", f"{period(markdown)} 기준")
+    label(fig, 0.790, 0.864, f"보유회원 {sum(totals)}명  ·  담당 {len(trainers)}명", 16, BLUE, "bold")
+    xs = [0.042, 0.356, 0.670]
+    ys = [0.473, 0.147]
     for index, (trainer, counts, total) in enumerate(zip(trainers, values, totals)):
         x, y = xs[index % 3], ys[index // 3]
-        card(fig, x, y, 0.280, 0.230)
-        label(fig, x + 0.021, y + 0.188, trainer, 19, INK, "bold")
-        label(fig, x + 0.257, y + 0.188, f"{total}명", 21, TEAL, "bold", ha="right")
+        card(fig, x, y, 0.288, 0.290)
+        label(fig, x + 0.020, y + 0.251, trainer, 19, INK, "bold")
+        label(fig, x + 0.266, y + 0.251, f"{total}명", 21, BLUE, "bold", ha="right")
+        block(fig, x + 0.018, y + 0.221, 0.250, 0.002, TRACK)
+        ax = fig.add_axes([x + 0.016, y + 0.053, 0.140, 0.155], zorder=5)
+        ax.pie(counts, colors=[COLORS[c] for c in categories], startangle=90,
+               counterclock=False, wedgeprops={"width": 0.38, "edgecolor": WHITE, "linewidth": 1.2})
+        ax.set(aspect="equal")
+        ax.axis("off")
         major = max(range(len(counts)), key=lambda i: counts[i])
-        label(fig, x + 0.021, y + 0.148, f"가장 많은 범주  {categories[major]} {counts[major]}명", 12, MUTED)
-        start = x + 0.021
-        width = 0.236
-        for category, count in zip(categories, counts):
-            if count:
-                part = width * count / total
-                block(fig, start, y + 0.104, part, 0.018, COLORS[category])
-                start += part
-        for j, (category, count) in enumerate(zip(categories, counts)):
-            xx = x + 0.022 + j * 0.0355
-            block(fig, xx, y + 0.052, 0.009, 0.009, COLORS[category])
-            label(fig, xx + 0.012, y + 0.057, count, 11, INK)
+        label(fig, x + 0.176, y + 0.185, "최다 부위", 12, MUTED)
+        label(fig, x + 0.176, y + 0.144, categories[major], 15, COLORS[categories[major]], "bold")
+        label(fig, x + 0.176, y + 0.104, f"{counts[major]}명  ·  {counts[major]/total:.1%}", 14, INK, "bold")
+        label(fig, x + 0.029, y + 0.026, "주된 부위·목표 1개 기준", 10, MUTED)
 
-    # The fixed category order doubles as a compact legend for every trainer card.
+    card(fig, 0.042, 0.052, 0.916, 0.071, "#EBF2FC", 0.015)
     for j, category in enumerate(categories):
-        x = 0.065 + j * 0.135
-        block(fig, x, 0.092, 0.013, 0.013, COLORS[category])
-        label(fig, x + 0.020, 0.099, category, 12, INK)
-    label(fig, 0.055, 0.041, "기준  한 회원은 주된 부위·목표 1개에만 포함  ·  PDF 표제와 명단의 인원 차이는 본문 확인", 12, MUTED)
+        x = 0.057 + j * 0.128
+        fig.add_artist(Circle((x, 0.086), 0.008, color=COLORS[category], transform=fig.transFigure, zorder=3))
+        label(fig, x + 0.015, 0.086, category, 12, INK)
+    label(fig, 0.042, 0.025, "※ PDF 명단 기준 잠정 집계입니다. 표제와 명단의 인원 차이는 본문을 확인하세요.", 10, MUTED)
+    fig.savefig(output, dpi=120, facecolor=BG)
+    plt.close(fig)
+
+
+def center_infographic(markdown, output):
+    data = table(markdown, "9.")
+    categories = data[0][1:-1]
+    total_row = next((row for row in data[1:] if row[0] == "합계"), None)
+    if total_row is None or len(categories) != 7:
+        raise ValueError("센터 회원 카테고리 합계 행이 필요합니다.")
+    values = [number(v) for v in total_row[1:-1]]
+    total = number(total_row[-1])
+    if sum(values) != total:
+        raise ValueError("센터 회원 카테고리 합계가 다릅니다.")
+
+    order = sorted(range(len(values)), key=lambda i: values[i], reverse=True)
+    fig = base("보유회원 부위별 현황", f"{period(markdown)} 기준 · PDF 명단 잠정")
+    card(fig, 0.042, 0.271, 0.392, 0.505)
+    card(fig, 0.452, 0.271, 0.506, 0.505)
+    donut(fig, [values[i] for i in order], [COLORS[categories[i]] for i in order],
+          [0.079, 0.319, 0.318, 0.382], total, "보유회원")
+    label(fig, 0.238, 0.291, "1인당 주된 부위·목표 1개", 11, MUTED, ha="center")
+    label(fig, 0.477, 0.738, "부위", 13, MUTED, "bold")
+    label(fig, 0.785, 0.738, "인원(명)", 13, MUTED, "bold", ha="right")
+    label(fig, 0.929, 0.738, "구성비", 13, MUTED, "bold", ha="right")
+    block(fig, 0.475, 0.709, 0.454, 0.002, TRACK)
+    for rank, i in enumerate(order):
+        y = 0.678 - rank * 0.052
+        if rank % 2 == 0:
+            card(fig, 0.465, y - 0.021, 0.480, 0.043, "#F4F7FC", 0.008)
+        fig.add_artist(Circle((0.486, y), 0.010, color=COLORS[categories[i]],
+                              transform=fig.transFigure, zorder=3))
+        label(fig, 0.507, y, categories[i], 14, INK, "bold" if rank == 0 else "normal")
+        label(fig, 0.785, y, values[i], 15, INK, "bold", ha="right")
+        label(fig, 0.929, y, f"{values[i]/total:.1%}", 15, BLUE, "bold", ha="right")
+    block(fig, 0.465, 0.281, 0.480, 0.045, "#1767C5")
+    label(fig, 0.507, 0.303, "합계", 15, WHITE, "bold")
+    label(fig, 0.785, 0.303, total, 16, WHITE, "bold", ha="right")
+    label(fig, 0.929, 0.303, "100%", 16, WHITE, "bold", ha="right")
+
+    top_three = order[:3]
+    top_share = sum(values[i] for i in top_three) / total
+    insight(fig, 0.042, "명단 기준 보유회원", f"{total}명", "PDF 표제와 명단 차이는 본문 확인", BLUE, "#EAF3FF")
+    insight(fig, 0.356, "최다 분포 부위", f"{categories[order[0]]} {values[order[0]]}명", f"전체 회원의 {values[order[0]]/total:.1%}", TEAL, "#E9F8F2")
+    insight(fig, 0.670, "상위 3개 부위 비중", f"{top_share:.1%}", " · ".join(categories[i] for i in top_three), ORANGE, "#FFF3EA")
+    label(fig, 0.042, 0.030, "※ 명부 미등재 구매자는 포함하지 않은 잠정 집계입니다.", 10, MUTED)
     fig.savefig(output, dpi=120, facecolor=BG)
     plt.close(fig)
 
@@ -220,3 +281,4 @@ if __name__ == "__main__":
     folder.mkdir(parents=True, exist_ok=True)
     consultation_infographic(source, folder / "consultation_registration.png")
     trainer_infographic(source, folder / "trainer_categories.png")
+    center_infographic(source, folder / "center_categories.png")
