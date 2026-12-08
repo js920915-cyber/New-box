@@ -165,7 +165,6 @@ def consultation_infographic(markdown, output):
     label(fig, 0.684, 0.194, "신규 등록 최다", 11, INK, "bold")
     label(fig, 0.684, 0.143, f"{categories[peak_new]} {registered[peak_new]}명", 18, ORANGE, "bold")
     label(fig, 0.684, 0.105, "신규 등록은 잠정 집계", 9, MUTED)
-    label(fig, 0.043, 0.046, "※ 상담과 신규 등록은 서로 다른 기준의 당월 집계로, 오른쪽은 상담 구성비입니다.", 9, MUTED)
     fig.savefig(output, dpi=120, facecolor=BG)
     plt.close(fig)
 
@@ -190,26 +189,23 @@ def trainer_infographic(markdown, output):
     label(fig, 0.790, 0.864, f"보유회원 {sum(totals)}명  ·  담당 {len(trainers)}명", 16, BLUE, "bold")
     maximum = max(max(row) for row in values)
     xs = [0.042, 0.356, 0.670]
-    ys = [0.473, 0.147]
+    ys = [0.470, 0.090]
+    titles = {"남용": "대표", "조진솔": "팀장", "오원빈": "주임"}
     for index, (trainer, counts, total) in enumerate(zip(trainers, values, totals)):
         x, y = xs[index % 3], ys[index // 3]
-        card(fig, x, y, 0.288, 0.290)
-        label(fig, x + 0.020, y + 0.251, trainer, 19, INK, "bold")
-        label(fig, x + 0.266, y + 0.251, f"{total}명", 21, BLUE, "bold", ha="right")
-        block(fig, x + 0.018, y + 0.221, 0.250, 0.002, TRACK)
+        card(fig, x, y, 0.288, 0.320)
+        label(fig, x + 0.020, y + 0.280, f"{trainer} {titles.get(trainer, '팀원')}", 18, INK, "bold")
+        label(fig, x + 0.266, y + 0.280, f"{total}명", 21, BLUE, "bold", ha="right")
+        block(fig, x + 0.018, y + 0.249, 0.250, 0.002, TRACK)
         major = max(range(len(counts)), key=lambda i: counts[i])
         for j, (category, count) in enumerate(zip(categories, counts)):
-            yy = y + 0.195 - j * 0.026
+            yy = y + 0.220 - j * 0.027
             if j == major:
                 card(fig, x + 0.010, yy - 0.012, 0.268, 0.024, "#EAF3FF", 0.006)
             label(fig, x + 0.019, yy, category, 11, INK, "bold" if j == major else "normal")
             bar(fig, x + 0.132, yy - 0.006, 0.092, 0.012, count, maximum, BLUE if j == major else "#8CACD8")
             label(fig, x + 0.263, yy, f"{count}명", 11, BLUE if j == major else INK, "bold", ha="right")
 
-    card(fig, 0.042, 0.055, 0.916, 0.064, "#EBF2FC", 0.015)
-    label(fig, 0.061, 0.086, "읽는 법", 13, BLUE, "bold")
-    label(fig, 0.135, 0.086, f"각 막대는 동일한 눈금(최대 {maximum}명) · 진한 파랑은 해당 트레이너의 최다 부위", 13, INK)
-    label(fig, 0.042, 0.026, "※ PDF 명단 기준 잠정 집계입니다. 표제와 명단의 인원 차이는 본문을 확인하세요.", 10, MUTED)
     fig.savefig(output, dpi=120, facecolor=BG)
     plt.close(fig)
 
@@ -229,7 +225,7 @@ def center_infographic(markdown, output):
     # Match the consultation card's 960 × 1104 px slide-friendly portrait ratio.
     fig = plt.figure(figsize=(8, 9.2), dpi=120, facecolor=BG)
     card(fig, 0.038, 0.941, 0.382, 0.037, "#E9F2FF", 0.018)
-    label(fig, 0.059, 0.959, f"{period(markdown)} 기준 · PDF 명부 잠정", 11, BLUE, "bold")
+    label(fig, 0.059, 0.959, f"{period(markdown)} 기준", 11, BLUE, "bold")
     label(fig, 0.958, 0.959, f"보유회원 {total}명", 11, BLUE, "bold", ha="right")
     label(fig, 0.040, 0.905, "보유회원 부위별 현황", 25, NAVY, "bold")
     block(fig, 0.040, 0.868, 0.088, 0.004, "#1767C5")
@@ -272,7 +268,6 @@ def center_infographic(markdown, output):
     label(fig, 0.684, 0.194, "상위 3개 부위 비중", 10, INK, "bold")
     label(fig, 0.684, 0.143, f"{top_share:.1%}", 20, ORANGE, "bold")
     label(fig, 0.684, 0.105, " · ".join(categories[i] for i in top_three), 9, MUTED)
-    label(fig, 0.043, 0.046, "※ PDF 명부 기반 잠정치이며, 명부 미등재 구매자는 포함하지 않습니다.", 9, MUTED)
     fig.savefig(output, dpi=120, facecolor=BG)
     plt.close(fig)
 
