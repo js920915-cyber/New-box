@@ -45,11 +45,6 @@ def sales(path, sheet_name=None):
     return entries
 
 
-def has_after_trial(entries, name):
-    trials, passes = entries[name]["trial"], entries[name]["pass"]
-    return bool(trials and passes and min(p["date"] for p in passes) >= min(t["date"] for t in trials))
-
-
 def write_private_report(prior, current, path):
     target = Path(path)
     if target.parent.name != "private":
@@ -63,13 +58,11 @@ def write_private_report(prior, current, path):
     def refs(rows):
         return ", ".join(f"{row['row']}행({row['date'].isoformat()})" for row in rows) or "—"
 
-    lines = ["# 체험 후 수강권 등록 개인별 대조 (비공개)", "", "이름 일치 기준의 잠정 연결이다. 당일 결제의 실제 진행 순서와 동명이인은 원본으로 확인한다.", "",
+    lines = ["# 체험평가·수강권 결제 개인별 대조 (비공개)", "", "같은 달에 두 결제가 있으면 날짜 순서와 관계없이 연결한다. 이름이 같은 다른 사람인지 확인이 필요한 경우는 별도 검수한다.", "",
              "## 10월 체험자", "", "| 이름 | 10월 체험 | 10월 수강권 | 11월 수강권 | 판정 |", "|---|---|---|---|---|"]
     for name in sorted(pt):
-        if name in pp and has_after_trial(prior, name):
-            status = "10월 체험 당일/이후 수강권 구매"
-        elif name in pp:
-            status = "체험 이전 수강권 구매"
+        if name in pp:
+            status = "10월 체험평가·수강권 결제 모두 있음"
         elif name in cp:
             status = "11월 첫 구매 후보 (동명이인 확인)" if name not in ct else "11월 체험·수강권 구매와 연결, 분류 확인"
         else:
@@ -77,13 +70,22 @@ def write_private_report(prior, current, path):
         lines.append(f"| {name} | {refs(prior[name]['trial'])} | {refs(prior[name]['pass'])} | {refs(current[name]['pass'])} | {status} |")
     lines += ["", "## 11월 체험자", "", "| 이름 | 11월 체험 | 11월 수강권 | 10월 수강권 | 판정 |", "|---|---|---|---|---|"]
     for name in sorted(ct):
-        if name in cp and has_after_trial(current, name):
-            status = "기존 회원의 체험·재구매" if name in pp else "11월 체험 당일/이후 첫 구매 후보"
-        elif name in cp:
-            status = "체험 이전 수강권 구매"
+        if name in cp:
+            status = "기존 회원의 체험·재구매" if name in pp else "11월 체험평가·첫 수강권 구매 후보"
         else:
             status = "11월 말까지 수강권 구매 미확인"
         lines.append(f"| {name} | {refs(current[name]['trial'])} | {refs(current[name]['pass'])} | {refs(prior[name]['pass'])} | {status} |")
+    for month, entries in (("10월", prior), ("11월", current)):
+        lines += ["", f"## {month} 체험·수강권 같은 날 결제", "", "| 이름 | 결제일 | 체험 Excel 행 | 수강권 Excel 행 | 담당 트레이너 | 구분 |", "|---|---|---|---|---|---|"]
+        for name in sorted(entries):
+            trials, passes = entries[name]["trial"], entries[name]["pass"]
+            same_days = {trial["date"] for trial in trials} & {p["date"] for p in passes}
+            for day in sorted(same_days):
+                trial_rows = ", ".join(str(t["row"]) for t in trials if t["date"] == day)
+                pass_rows = ", ".join(str(p["row"]) for p in passes if p["date"] == day)
+                trainer = next(p["trainer"] for p in passes if p["date"] == day)
+                status = "10월 수강권 구매 이력 있음" if month == "11월" and name in pp else "같은 날짜 결제; 집계에 영향 없음"
+                lines.append(f"| {name} | {day.isoformat()} | {trial_rows} | {pass_rows} | {trainer} | {status} |")
     target.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -95,35 +97,33 @@ def main(prior_path, current_path, prior_sheet=None, current_sheet=None, private
     ct = {name for name, rows in current.items() if rows["trial"]}
     cp = {name for name, rows in current.items() if rows["pass"]}
 
-    current_trial_pass = {name for name in ct & cp if has_after_trial(current, name)}
+    current_trial_pass = ct & cp
     current_first = current_trial_pass - pp
     current_repeat = current_trial_pass & pp
     prior_first_current = (pt & cp) - pp - ct
-    prior_trial_prior_pass = {name for name in pt & pp if has_after_trial(prior, name)}
-    prior_pass_before_trial = (pt & pp) - prior_trial_prior_pass
+    prior_trial_prior_pass = pt & pp
 
-    # A pass on the same date as a trial counts; within-day order is unavailable.
+    # Within the same month, payment order is irrelevant to the trial-to-pass match.
     by_trainer = Counter(row["trainer"] for rows in current.values() for row in rows["trial"])
     first_by_trainer = Counter(current[name]["pass"][0]["trainer"] for name in current_first)
     repeat_by_trainer = Counter(current[name]["pass"][0]["trainer"] for name in current_repeat)
     prior_by_trainer = Counter(current[name]["pass"][0]["trainer"] for name in prior_first_current)
 
     print("전월 체험 인원:", len(pt))
-    print("  전월 체험 당일/이후 전월 수강권 구매:", len(prior_trial_prior_pass))
-    print("  전월 수강권이 체험보다 먼저 결제됨:", len(prior_pass_before_trial))
+    print("  전월 체험평가·수강권 결제 모두 있음:", len(prior_trial_prior_pass))
     print("  당월 첫 수강권 구매 후보:", len(prior_first_current))
     print("  당월 말까지 수강권 구매 확인 안 됨:", len(pt - pp - cp))
     print("당월 체험 인원:", len(ct))
-    print("  당월 체험 당일/이후 수강권 구매:", len(current_trial_pass))
+    print("  당월 체험평가·수강권 결제 모두 있음:", len(current_trial_pass))
     print("  이 중 전월 수강권 구매 이력 있음:", len(current_repeat))
     print("  전월 수강권 이력 없는 당월 구매:", len(current_first))
     print("  당월 수강권 구매 확인 안 됨:", len(ct - cp))
     print("당월 수강권 구매자:", len(cp), "결제 행:", sum(len(current[name]["pass"]) for name in cp))
     print("당월 신규 후보 합계:", len(current_first | prior_first_current))
-    print("담당자 | 당월 체험 | 당월 체험 후 첫 구매 | 당월 체험 후 기존회원 구매 | 전월 체험 후 첫 구매 후보")
+    print("담당자 | 당월 체험 | 당월 체험자의 첫 구매 | 당월 체험자의 기존회원 구매 | 전월 체험 후 첫 구매 후보")
     for trainer in sorted(by_trainer):
         print(trainer, by_trainer[trainer], first_by_trainer[trainer], repeat_by_trainer[trainer], prior_by_trainer[trainer])
-    print("주의: 이름 일치만으로 연결한 잠정 집계입니다. 동명이인·당일 결제 순서·전월 이전 구매는 별도 확인하세요.")
+    print("주의: 이름 일치만으로 연결한 잠정 집계입니다. 동명이인과 전월 이전 구매 이력은 별도 확인하세요.")
     if private_path:
         write_private_report(prior, current, private_path)
 
