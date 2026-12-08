@@ -21,6 +21,24 @@ def parse_args(args, required):
     return args[:required], excluded
 
 
+def parse_booking_args(args, required):
+    """Return paths, exclusions for all metrics, and booking-only exclusions."""
+    args = list(args)
+    booking_excluded = set()
+    if "--booking-exclude-file" in args:
+        index = args.index("--booking-exclude-file")
+        if index + 1 >= len(args):
+            raise ValueError("--booking-exclude-file 뒤에 private/ 파일을 지정하세요.")
+        source = Path(args[index + 1])
+        if source.parent.name != "private":
+            raise ValueError("예약 전용 제외 명단은 private/ 폴더에 보관하세요.")
+        booking_excluded = {line.strip() for line in source.read_text(encoding="utf-8").splitlines()
+                            if line.strip() and not line.lstrip().startswith("#")}
+        del args[index:index + 2]
+    paths, excluded = parse_args(args, required)
+    return paths, excluded, booking_excluded
+
+
 def route_exclusion_reason(rows):
     """Return why a booking is omitted from visitor-route counts, if applicable.
 

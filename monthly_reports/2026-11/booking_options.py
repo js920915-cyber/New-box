@@ -4,7 +4,7 @@ import sys
 from collections import Counter
 
 from openpyxl import load_workbook
-from report_exclusions import booking_eligible, consultation_bookings, parse_args
+from report_exclusions import booking_eligible, consultation_bookings, parse_booking_args
 
 
 def main(path, excluded=None):
@@ -37,7 +37,7 @@ def main(path, excluded=None):
 
 if __name__ == "__main__":
     try:
-        paths, excluded = parse_args(sys.argv[1:], 1)
+        paths, excluded, booking_excluded = parse_booking_args(sys.argv[1:], 1)
     except ValueError as error:
-        raise SystemExit("사용법: python booking_options.py 예약자관리.xlsx [--exclude-file private/exclusions.txt]\n" + str(error)) from error
-    main(paths[0], excluded)
+        raise SystemExit("사용법: python booking_options.py 예약자관리.xlsx [--exclude-file private/exclusions.txt] [--booking-exclude-file private/booking_exclusions.txt]\n" + str(error)) from error
+    main(paths[0], excluded | booking_excluded)

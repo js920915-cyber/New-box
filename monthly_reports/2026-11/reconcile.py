@@ -6,7 +6,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from openpyxl import load_workbook
-from report_exclusions import booking_eligible, consultation_bookings, parse_args, route_exclusion_reason, visit_route
+from report_exclusions import booking_eligible, consultation_bookings, parse_booking_args, route_exclusion_reason, visit_route
 
 
 def rows(path):
@@ -107,11 +107,11 @@ def bookings(path, excluded=None):
 
 if __name__ == "__main__":
     try:
-        paths, excluded = parse_args(sys.argv[1:], 3)
+        paths, excluded, booking_excluded = parse_booking_args(sys.argv[1:], 3)
     except ValueError as error:
-        raise SystemExit("사용법: python reconcile.py 상품결제단위.xlsx 브로제이.xlsx 예약자관리.xlsx [--exclude-file private/exclusions.txt]\n" + str(error)) from error
+        raise SystemExit("사용법: python reconcile.py 상품결제단위.xlsx 브로제이.xlsx 예약자관리.xlsx [--exclude-file private/exclusions.txt] [--booking-exclude-file private/booking_exclusions.txt]\n" + str(error)) from error
     for path in paths:
         if not Path(path).is_file():
             raise SystemExit(f"파일 없음: {path}")
     sales(paths[0], paths[1], excluded)
-    bookings(paths[2], excluded)
+    bookings(paths[2], excluded | booking_excluded)
