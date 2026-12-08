@@ -4,7 +4,7 @@ import sys
 from collections import Counter
 
 from openpyxl import load_workbook
-from report_exclusions import parse_args
+from report_exclusions import booking_eligible, parse_args
 
 
 def main(path, excluded=None):
@@ -14,7 +14,7 @@ def main(path, excluded=None):
     for row in list(sheet.values)[3:]:
         reservations.setdefault(row[0], []).append(row)
     complete = [rows for rows in reservations.values()
-                if rows[0][5] == "이용완료" and not any(row[7] in excluded or row[11] in excluded for row in rows)]
+                if rows[0][5] == "이용완료" and booking_eligible(rows, excluded)]
     counts = Counter()
     for rows in complete:
         options = {row[17] for row in rows if row[17]}

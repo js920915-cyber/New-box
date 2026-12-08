@@ -3,7 +3,7 @@
 import sys
 
 from openpyxl import load_workbook
-from report_exclusions import parse_args
+from report_exclusions import booking_eligible, parse_args
 
 
 def main(sales_path, booking_path, excluded=None):
@@ -12,8 +12,9 @@ def main(sales_path, booking_path, excluded=None):
     booked = list(load_workbook(booking_path, read_only=True, data_only=True).active.values)[3:]
     reservations = {}
     for row in booked:
-        reservations.setdefault(row[0], row)
-    completed = sum(row[5] == "이용완료" and row[7] not in excluded and row[11] not in excluded for row in reservations.values())
+        reservations.setdefault(row[0], []).append(row)
+    completed = sum(rows[0][5] == "이용완료" and booking_eligible(rows, excluded)
+                    for rows in reservations.values())
     trial = sum(row[5] == "평가&체험" and row[2] not in excluded and isinstance(row[6], (int, float)) for row in sales)
     running = sum(row[5] == "3D 달리기분석" and row[2] not in excluded and isinstance(row[6], (int, float)) for row in sales)
     general = completed - trial - running

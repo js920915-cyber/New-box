@@ -1,6 +1,11 @@
 """Load month-specific customer exclusions from a Git-ignored private file."""
 
+import re
 from pathlib import Path
+
+
+ROUTE_BLOCKED = re.compile(r"레뷰|블로거|블로그\s*체험단|체험단", re.IGNORECASE)
+FOUR_DIGITS = re.compile(r"(?<!\d)\d{4}(?!\d)")
 
 
 def parse_args(args, required):
@@ -14,3 +19,25 @@ def parse_args(args, required):
     excluded = {line.strip() for line in source.read_text(encoding="utf-8").splitlines()
                 if line.strip() and not line.lstrip().startswith("#")}
     return args[:required], excluded
+
+
+def route_exclusion_reason(rows):
+    """Return why a booking is omitted from visitor-route counts, if applicable.
+
+    Four-digit dates in clinical notes are ignored; only route fields are checked.
+    """
+    for row in rows:
+        staff = str(row[37] or "")
+        input_route = str(row[35] or "")
+        if match := ROUTE_BLOCKED.search(staff + "\n" + input_route):
+            return match.group(0)
+        route_line = re.search(r"방문\s*경로\s*[:：]?([^\r\n]*)", staff)
+        staff_route = route_line.group(1) if route_line else ""
+        if FOUR_DIGITS.search(input_route) or FOUR_DIGITS.search(staff_route):
+            return "네 자리 경로 코드"
+    return None
+
+
+def booking_eligible(rows, excluded_names):
+    """Keep a reservation only if neither person nor campaign rules exclude it."""
+    return not any(row[7] in excluded_names or row[11] in excluded_names for row in rows) and not route_exclusion_reason(rows)
