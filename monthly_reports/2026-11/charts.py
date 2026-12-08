@@ -1,4 +1,4 @@
-"""Build a portrait consultation graphic and three landscape monthly graphics."""
+"""Build two portrait comparisons and two landscape monthly graphics."""
 
 import os
 import re
@@ -226,35 +226,53 @@ def center_infographic(markdown, output):
         raise ValueError("센터 회원 카테고리 합계가 다릅니다.")
 
     order = sorted(range(len(values)), key=lambda i: values[i], reverse=True)
-    fig = base("보유회원 부위별 현황", f"{period(markdown)} 기준 · PDF 명단 잠정")
-    card(fig, 0.042, 0.271, 0.916, 0.505)
-    label(fig, 0.068, 0.736, "순위", 13, MUTED, "bold")
-    label(fig, 0.144, 0.736, "부위", 13, MUTED, "bold")
-    label(fig, 0.420, 0.736, "보유회원 규모", 13, MUTED, "bold")
-    label(fig, 0.790, 0.736, "인원", 13, MUTED, "bold", ha="right")
-    label(fig, 0.916, 0.736, "구성비", 13, MUTED, "bold", ha="right")
-    block(fig, 0.068, 0.708, 0.848, 0.002, TRACK)
+    # Match the consultation card's 960 × 1104 px slide-friendly portrait ratio.
+    fig = plt.figure(figsize=(8, 9.2), dpi=120, facecolor=BG)
+    card(fig, 0.038, 0.941, 0.382, 0.037, "#E9F2FF", 0.018)
+    label(fig, 0.059, 0.959, f"{period(markdown)} 기준 · PDF 명부 잠정", 11, BLUE, "bold")
+    label(fig, 0.958, 0.959, f"보유회원 {total}명", 11, BLUE, "bold", ha="right")
+    label(fig, 0.040, 0.905, "보유회원 부위별 현황", 25, NAVY, "bold")
+    block(fig, 0.040, 0.868, 0.088, 0.004, "#1767C5")
+
+    card(fig, 0.035, 0.287, 0.930, 0.553)
+    label(fig, 0.063, 0.810, "순위", 11, MUTED, "bold")
+    label(fig, 0.142, 0.810, "부위", 11, MUTED, "bold")
+    label(fig, 0.395, 0.810, "보유회원 규모", 11, MUTED, "bold")
+    label(fig, 0.786, 0.810, "인원", 11, MUTED, "bold", ha="right")
+    label(fig, 0.929, 0.810, "구성비", 11, MUTED, "bold", ha="right")
+    block(fig, 0.060, 0.790, 0.880, 0.0015, TRACK)
     for rank, i in enumerate(order):
-        y = 0.670 - rank * 0.052
+        y = 0.748 - rank * 0.062
         if rank % 2 == 0:
-            card(fig, 0.056, y - 0.022, 0.888, 0.044, "#F4F7FC", 0.008)
-        label(fig, 0.068, y, f"{rank + 1:02d}", 13, MUTED, "bold")
-        label(fig, 0.144, y, categories[i], 16, INK, "bold" if rank == 0 else "normal")
-        bar(fig, 0.420, y - 0.010, 0.295, 0.020, values[i], values[order[0]],
+            card(fig, 0.049, y - 0.027, 0.902, 0.054, "#F4F7FC", 0.008)
+        label(fig, 0.063, y, f"{rank + 1:02d}", 11, MUTED, "bold")
+        label(fig, 0.142, y, categories[i], 14 if len(categories[i]) < 7 else 12,
+              INK, "bold" if rank == 0 else "normal")
+        bar(fig, 0.395, y - 0.010, 0.270, 0.020, values[i], values[order[0]],
             TEAL if rank == 0 else BLUE)
-        label(fig, 0.790, y, f"{values[i]}명", 17, INK, "bold", ha="right")
-        label(fig, 0.916, y, f"{values[i]/total:.1%}", 16, BLUE, "bold", ha="right")
-    block(fig, 0.056, 0.281, 0.888, 0.044, "#1767C5")
-    label(fig, 0.144, 0.303, "합계", 15, WHITE, "bold")
-    label(fig, 0.790, 0.303, f"{total}명", 16, WHITE, "bold", ha="right")
-    label(fig, 0.916, 0.303, "100%", 16, WHITE, "bold", ha="right")
+        label(fig, 0.786, y, f"{values[i]}명", 14, INK, "bold", ha="right")
+        card(fig, 0.827, y - 0.022, 0.112, 0.044, "#EAF3FF", 0.010)
+        label(fig, 0.883, y, f"{values[i]/total:.1%}", 12, BLUE, "bold", ha="center")
+    block(fig, 0.050, 0.299, 0.900, 0.037, "#1767C5")
+    label(fig, 0.142, 0.317, "합계", 12, WHITE, "bold")
+    label(fig, 0.786, 0.317, f"{total}명", 12, WHITE, "bold", ha="right")
+    label(fig, 0.930, 0.317, "100%", 12, WHITE, "bold", ha="right")
 
     top_three = order[:3]
     top_share = sum(values[i] for i in top_three) / total
-    insight(fig, 0.042, "명단 기준 보유회원", f"{total}명", "PDF 표제와 명단 차이는 본문 확인", BLUE, "#EAF3FF")
-    insight(fig, 0.356, "최다 분포 부위", f"{categories[order[0]]} {values[order[0]]}명", f"전체 회원의 {values[order[0]]/total:.1%}", TEAL, "#E9F8F2")
-    insight(fig, 0.670, "상위 3개 부위 비중", f"{top_share:.1%}", " · ".join(categories[i] for i in top_three), ORANGE, "#FFF3EA")
-    label(fig, 0.042, 0.030, "※ 명부 미등재 구매자는 포함하지 않은 잠정 집계입니다.", 10, MUTED)
+    label(fig, 0.046, 0.251, "핵심 포인트", 17, NAVY, "bold")
+    for x, tint in ((0.042, "#EAF3FF"), (0.354, "#E9F8F2"), (0.666, "#FFF3EA")):
+        card(fig, x, 0.087, 0.292, 0.137, tint, 0.016)
+    label(fig, 0.060, 0.194, "명단 기준 보유회원", 10, INK, "bold")
+    label(fig, 0.060, 0.143, f"{total}명", 22, BLUE, "bold")
+    label(fig, 0.060, 0.105, "PDF 표제와 차이는 본문 확인", 9, MUTED)
+    label(fig, 0.372, 0.194, "최다 분포 부위", 10, INK, "bold")
+    label(fig, 0.372, 0.143, f"{categories[order[0]]} {values[order[0]]}명", 18, TEAL, "bold")
+    label(fig, 0.372, 0.105, f"전체 회원의 {values[order[0]]/total:.1%}", 9, MUTED)
+    label(fig, 0.684, 0.194, "상위 3개 부위 비중", 10, INK, "bold")
+    label(fig, 0.684, 0.143, f"{top_share:.1%}", 20, ORANGE, "bold")
+    label(fig, 0.684, 0.105, " · ".join(categories[i] for i in top_three), 9, MUTED)
+    label(fig, 0.043, 0.046, "※ PDF 명부 기반 잠정치이며, 명부 미등재 구매자는 포함하지 않습니다.", 9, MUTED)
     fig.savefig(output, dpi=120, facecolor=BG)
     plt.close(fig)
 
