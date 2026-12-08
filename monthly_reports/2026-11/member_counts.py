@@ -9,6 +9,7 @@ import sys
 from collections import Counter
 
 import fitz
+from report_exclusions import parse_args
 
 
 NAME = re.compile(r"([^\n]+?)\s*\(([MFW])/\s*\d*\s*\)")
@@ -32,7 +33,8 @@ def classify(text):
     return "기타"
 
 
-def main(path):
+def main(path, excluded=None):
+    excluded = excluded or set()
     document = fitz.open(path)
     if len(document) < 6:
         raise SystemExit("회원 명단 6쪽을 찾지 못했습니다.")
@@ -54,14 +56,18 @@ def main(path):
             if key in seen:
                 continue
             seen.add(key)
+            if match.group(1).strip() in excluded:
+                continue
             counts[classify(description)] += 1
         totals.update(counts)
-        print(f"{number}쪽: 원문 {len(entries)}행, 중복 제외 {len(seen)}명", ", ".join(f"{category} {counts[category]}" for category in CATEGORIES))
-    print(f"합계: 원문 {raw_total}행, 동일 항목 중복 제외 {sum(totals.values())}명")
+        print(f"{number}쪽: 원문 {len(entries)}행, 중복·보고대상 제외 {sum(counts.values())}명", ", ".join(f"{category} {counts[category]}" for category in CATEGORIES))
+    print(f"합계: 원문 {raw_total}행, 중복·보고대상 제외 {sum(totals.values())}명")
     print("카테고리:", ", ".join(f"{category} {totals[category]}" for category in CATEGORIES))
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit("사용법: python member_counts.py 고객명부.pdf")
-    main(sys.argv[1])
+    try:
+        paths, excluded = parse_args(sys.argv[1:], 1)
+    except ValueError as error:
+        raise SystemExit("사용법: python member_counts.py 고객명부.pdf [--exclude-file private/exclusions.txt]\n" + str(error)) from error
+    main(paths[0], excluded)

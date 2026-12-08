@@ -13,6 +13,7 @@
 - `booking_options.py`: 네이버 예약의 옵션을 예약번호 기준으로 중복 제거해 셉니다.
 - `conversion.py`: 전달·당월 체험자와 수강권 구매자를 대조해 신규·재등록 후보를 셉니다.
 - `consultation_summary.py`: 매출기입장의 체험평가·달리기분석을 우선해 일반(방문)상담 잔여 건수를 셉니다.
+- `report_exclusions.py`: 사용자가 지정한 회원을 당월 보고에서 제외할 때 Git에 올리지 않는 `private/exclusions.txt`를 읽습니다. 원본 매출 대조와 보고용 통계는 구분합니다.
 - `charts.py`: [부위별 상담·등록](graphics/consultation_registration.png), [트레이너별 보유 카테고리](graphics/trainer_categories.png), [센터 보유회원 부위별 현황](graphics/center_categories.png)을 같은 인포그래픽 형식으로 만듭니다.
 
 ## 다음 달 반복 방법

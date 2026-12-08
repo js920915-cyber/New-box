@@ -6,6 +6,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from openpyxl import load_workbook
+from report_exclusions import parse_args
 
 
 def rows(path):
@@ -21,7 +22,8 @@ def names(value):
     return normalized.split("&") if "&" in normalized else [normalized]
 
 
-def sales(pos_path, bro_path):
+def sales(pos_path, bro_path, excluded=None):
+    excluded = excluded or set()
     pos, bro = rows(pos_path), rows(bro_path)
     pos_totals, bro_totals = defaultdict(float), defaultdict(float)
     pos_refs, bro_refs = defaultdict(list), defaultdict(list)
@@ -41,20 +43,36 @@ def sales(pos_path, bro_path):
     print("브로제이 가격 합계:", f"{sum(bro_totals.values()):,.0f}")
     print("차액:", f"{sum(pos_totals.values()) - sum(bro_totals.values()):,.0f}")
     print("고객별 일치:", sum(pos_totals[k] == bro_totals[k] for k in keys), "/", len(keys))
+    if excluded:
+        report_keys = keys - excluded
+        report_pos = sum(pos_totals[k] for k in report_keys)
+        report_bro = sum(bro_totals[k] for k in report_keys)
+        print("보고용 상품결제단위 순액:", f"{report_pos:,.0f}")
+        print("보고용 브로제이 가격 합계:", f"{report_bro:,.0f}")
+        print("보고용 차액:", f"{report_pos - report_bro:,.0f}")
+        print("보고용 고객별 일치:", sum(pos_totals[k] == bro_totals[k] for k in report_keys), "/", len(report_keys))
     print("불일치: 순번, 상품결제단위 행, 브로제이 행, 차액")
     for index, name in enumerate(sorted(k for k in keys if pos_totals[k] != bro_totals[k]), 1):
         print(index, ",".join(map(str, pos_refs[name])) or "-", ",".join(map(str, bro_refs[name])) or "-", f"{pos_totals[name] - bro_totals[name]:,.0f}")
     products = Counter(row[5] for row in bro[4:117] if isinstance(row[6], (int, float)))
-    print("브로제이 상품 건수:")
+    print("브로제이 원본 상품 건수:")
     for product, count in products.items():
         print(product or "상품명 미기재", count)
+    if excluded:
+        report_products = Counter(row[5] for row in bro[4:117]
+                                  if isinstance(row[6], (int, float)) and names(row[2])[0] not in excluded)
+        print("브로제이 보고용 상품 건수:")
+        for product, count in report_products.items():
+            print(product or "상품명 미기재", count)
 
 
-def bookings(path):
+def bookings(path, excluded=None):
+    excluded = excluded or set()
     unique = {}
     for line, row in enumerate(rows(path)[3:], 4):
         unique.setdefault(row[0], (line, row))
-    complete = [(line, row) for line, row in unique.values() if row[5] == "이용완료"]
+    complete = [(line, row) for line, row in unique.values()
+                if row[5] == "이용완료" and row[7] not in excluded and row[11] not in excluded]
     missing = []
     channels = Counter()
     for line, row in complete:
@@ -72,16 +90,19 @@ def bookings(path):
             channels["인터넷"] += 1
         else:
             channels["기타/검토"] += 1
-    print("완료 예약:", len(complete), "취소 예약:", len(unique) - len(complete))
+    cancelled = sum(row[5] != "이용완료" for line, row in unique.values())
+    print("보고 대상 완료 예약:", len(complete), "원본 취소 예약:", cancelled)
     print("직원메모 방문경로:", dict(channels), "미기재:", len(missing))
     print("미기재 Excel 행:", ",".join(map(str, missing)))
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 4:
-        raise SystemExit("사용법: python reconcile.py 상품결제단위.xlsx 브로제이.xlsx 예약자관리.xlsx")
-    for path in sys.argv[1:]:
+    try:
+        paths, excluded = parse_args(sys.argv[1:], 3)
+    except ValueError as error:
+        raise SystemExit("사용법: python reconcile.py 상품결제단위.xlsx 브로제이.xlsx 예약자관리.xlsx [--exclude-file private/exclusions.txt]\n" + str(error)) from error
+    for path in paths:
         if not Path(path).is_file():
             raise SystemExit(f"파일 없음: {path}")
-    sales(sys.argv[1], sys.argv[2])
-    bookings(sys.argv[3])
+    sales(paths[0], paths[1], excluded)
+    bookings(paths[2], excluded)

@@ -3,17 +3,19 @@
 import sys
 
 from openpyxl import load_workbook
+from report_exclusions import parse_args
 
 
-def main(sales_path, booking_path):
+def main(sales_path, booking_path, excluded=None):
+    excluded = excluded or set()
     sales = list(load_workbook(sales_path, read_only=True, data_only=True).active.values)[4:117]
     booked = list(load_workbook(booking_path, read_only=True, data_only=True).active.values)[3:]
     reservations = {}
     for row in booked:
         reservations.setdefault(row[0], row)
-    completed = sum(row[5] == "이용완료" for row in reservations.values())
-    trial = sum(row[5] == "평가&체험" and isinstance(row[6], (int, float)) for row in sales)
-    running = sum(row[5] == "3D 달리기분석" and isinstance(row[6], (int, float)) for row in sales)
+    completed = sum(row[5] == "이용완료" and row[7] not in excluded and row[11] not in excluded for row in reservations.values())
+    trial = sum(row[5] == "평가&체험" and row[2] not in excluded and isinstance(row[6], (int, float)) for row in sales)
+    running = sum(row[5] == "3D 달리기분석" and row[2] not in excluded and isinstance(row[6], (int, float)) for row in sales)
     general = completed - trial - running
     if general < 0:
         raise SystemExit("매출 상담 건수가 완료 예약 건수를 넘습니다. 총계 기준을 확인하세요.")
@@ -22,6 +24,8 @@ def main(sales_path, booking_path):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
-        raise SystemExit("사용법: python consultation_summary.py 당월매출.xlsx 예약자관리.xlsx")
-    main(sys.argv[1], sys.argv[2])
+    try:
+        paths, excluded = parse_args(sys.argv[1:], 2)
+    except ValueError as error:
+        raise SystemExit("사용법: python consultation_summary.py 당월매출.xlsx 예약자관리.xlsx [--exclude-file private/exclusions.txt]\n" + str(error)) from error
+    main(*paths, excluded)

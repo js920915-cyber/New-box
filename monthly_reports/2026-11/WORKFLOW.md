@@ -28,6 +28,17 @@ python member_counts.py inputs/고객명부.pdf
 python charts.py statistics.md graphics/
 ```
 
+사용자가 특정 회원의 **당월 보고 전체 제외**를 지시한 경우에만 `private/exclusions.txt`에 이름을 한 줄에 하나씩 적는다. 원본 결제 기록은 그대로 둔다. `reconcile.py`는 원본 매출 대조값과 제외 거래를 뺀 보고용 매출을 함께 출력한다. 상담·옵션·전환·명부 명령도 다음처럼 제외 파일을 붙여 다시 실행한다. 전월 거래는 전월 이력으로 남긴다.
+
+```sh
+python reconcile.py inputs/상품결제단위.xlsx inputs/당월매출.xlsx inputs/예약자관리.xlsx --exclude-file private/exclusions.txt
+python booking_options.py inputs/예약자관리.xlsx --exclude-file private/exclusions.txt
+python consultation_summary.py inputs/당월매출.xlsx inputs/예약자관리.xlsx --exclude-file private/exclusions.txt
+python conversion.py inputs/전월당월.xlsx --exclude-file private/exclusions.txt --private-report private/trial_conversion.md
+python member_counts.py inputs/고객명부.pdf --exclude-file private/exclusions.txt
+python charts.py statistics.md graphics/
+```
+
 ## 수치 산출 규칙
 
 1. **매출**: 상품결제단위 `거래금액`의 양수·음수를 모두 합한다. 브로제이는 `가격` 합계와 비교한다. `매출금액`은 공급가액이어서 직접 비교하지 않는다. 이름 표기 `[H]`를 제거한 고객별 합계를 확인하고, 공동 이름 결제는 금액 배분을 기록한다. 차액이 있으면 최종 매출을 임의 선택하지 않는다.

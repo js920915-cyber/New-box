@@ -89,9 +89,16 @@ def write_private_report(prior, current, path):
     target.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def main(prior_path, current_path, prior_sheet=None, current_sheet=None, private_path=None):
+def main(prior_path, current_path, prior_sheet=None, current_sheet=None, private_path=None, exclusions_path=None):
     prior = sales(prior_path, prior_sheet)
     current = sales(current_path, current_sheet)
+    if exclusions_path:
+        source = Path(exclusions_path)
+        if source.parent.name != "private":
+            raise ValueError("제외 회원 명단은 private/ 폴더 안에만 두세요.")
+        excluded = {normalized(line) for line in source.read_text(encoding="utf-8").splitlines() if line.strip() and not line.startswith("#")}
+        for name in excluded:
+            current.pop(name, None)
     pt = {name for name, rows in prior.items() if rows["trial"]}
     pp = {name for name, rows in prior.items() if rows["pass"]}
     ct = {name for name, rows in current.items() if rows["trial"]}
@@ -131,11 +138,18 @@ def main(prior_path, current_path, prior_sheet=None, current_sheet=None, private
 if __name__ == "__main__":
     args = sys.argv[1:]
     private_path = None
+    exclusions_path = None
     if "--private-report" in args:
         index = args.index("--private-report")
         if index + 1 >= len(args):
             raise SystemExit("--private-report 뒤에 private/ 폴더의 파일 경로를 적으세요.")
         private_path = args[index + 1]
+        del args[index:index + 2]
+    if "--exclude-file" in args:
+        index = args.index("--exclude-file")
+        if index + 1 >= len(args):
+            raise SystemExit("--exclude-file 뒤에 private/ 폴더의 파일 경로를 적으세요.")
+        exclusions_path = args[index + 1]
         del args[index:index + 2]
     if len(args) == 1:
         workbook = load_workbook(args[0], read_only=True, data_only=True)
@@ -147,8 +161,8 @@ if __name__ == "__main__":
         if len(dated) != 2:
             raise SystemExit("한 파일 방식은 전월·당월 시트 제목에 '26.10월'처럼 연월이 필요합니다.")
         dated.sort()
-        main(args[0], args[0], dated[0][2], dated[1][2], private_path)
+        main(args[0], args[0], dated[0][2], dated[1][2], private_path, exclusions_path)
     elif len(args) == 2:
-        main(args[0], args[1], private_path=private_path)
+        main(args[0], args[1], private_path=private_path, exclusions_path=exclusions_path)
     else:
-        raise SystemExit("사용법: python conversion.py 전월매출.xlsx 당월매출.xlsx 또는 python conversion.py 전월당월.xlsx [--private-report private/대조.md]")
+        raise SystemExit("사용법: python conversion.py 전월매출.xlsx 당월매출.xlsx 또는 python conversion.py 전월당월.xlsx [--exclude-file private/제외.txt] [--private-report private/대조.md]")
