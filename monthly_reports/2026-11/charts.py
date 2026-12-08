@@ -1,4 +1,4 @@
-"""Build three repeatable 1920x1080 infographics from the monthly statistics tables."""
+"""Build a portrait consultation graphic and three landscape monthly graphics."""
 
 import os
 import re
@@ -121,35 +121,51 @@ def consultation_infographic(markdown, output):
     if total_row is None or (number(total_row[1]), number(total_row[2])) != (sum(consult), sum(registered)):
         raise ValueError("부위별 상담·등록 표의 합계가 다릅니다.")
 
-    fig = base("부위별 상담 및 신규 등록 현황", f"{period(markdown)} 기준")
-    card(fig, 0.042, 0.256, 0.916, 0.520)
-    label(fig, 0.068, 0.737, "부위", 13, MUTED, "bold")
-    label(fig, 0.274, 0.737, "상담", 13, BLUE, "bold")
-    label(fig, 0.647, 0.737, "신규 등록", 13, ORANGE, "bold")
-    label(fig, 0.931, 0.737, "상담 비중", 13, MUTED, "bold", ha="right")
-    block(fig, 0.068, 0.713, 0.863, 0.002, TRACK)
+    # 960 × 1104 px: two monthly cards fit side by side on a 16:9 slide.
+    fig = plt.figure(figsize=(8, 9.2), dpi=120, facecolor=BG)
+    card(fig, 0.038, 0.941, 0.280, 0.037, "#E9F2FF", 0.018)
+    label(fig, 0.060, 0.959, f"{period(markdown)} 기준", 11, BLUE, "bold")
+    label(fig, 0.960, 0.959, f"상담 {sum(consult)}건  ·  신규 등록 {sum(registered)}명", 11, BLUE, "bold", ha="right")
+    label(fig, 0.040, 0.905, "부위별 상담·신규 등록", 25, NAVY, "bold")
+    block(fig, 0.040, 0.868, 0.088, 0.004, "#1767C5")
+
+    card(fig, 0.035, 0.287, 0.930, 0.553)
+    label(fig, 0.064, 0.810, "부위", 11, MUTED, "bold")
+    label(fig, 0.291, 0.810, "상담 / 신규 등록", 11, MUTED, "bold")
+    label(fig, 0.943, 0.810, "상담 비중", 11, MUTED, "bold", ha="right")
+    block(fig, 0.060, 0.790, 0.880, 0.0015, TRACK)
     maximum = max(consult)
     for i, (category, count, new) in enumerate(zip(categories, consult, registered)):
-        y = 0.687 - i * 0.050
+        y = 0.752 - i * 0.057
         if i % 2 == 0:
-            card(fig, 0.056, y - 0.024, 0.888, 0.047, "#F4F7FC", 0.008)
-        label(fig, 0.068, y, category, 15, INK, "bold" if count == maximum else "normal")
-        bar(fig, 0.274, y - 0.009, 0.268, 0.018, count, maximum, BLUE)
-        label(fig, 0.558, y, f"{count}건", 15, BLUE, "bold")
-        bar(fig, 0.647, y - 0.009, 0.178, 0.018, new, maximum, ORANGE)
-        label(fig, 0.838, y, f"{new}명", 15, ORANGE, "bold")
-        label(fig, 0.931, y, f"{count/sum(consult):.1%}", 13, MUTED, ha="right")
-    block(fig, 0.056, 0.263, 0.888, 0.040, "#1767C5")
-    label(fig, 0.068, 0.283, "합계", 14, WHITE, "bold")
-    label(fig, 0.558, 0.283, f"{sum(consult)}건", 15, WHITE, "bold")
-    label(fig, 0.838, 0.283, f"{sum(registered)}명", 15, WHITE, "bold")
+            card(fig, 0.049, y - 0.026, 0.902, 0.052, "#F4F7FC", 0.008)
+        label(fig, 0.063, y, category, 15 if len(category) < 7 else 12, INK,
+              "bold" if count == maximum else "normal")
+        bar(fig, 0.291, y + 0.006, 0.402, 0.013, count, maximum, "#76B8FA")
+        bar(fig, 0.291, y - 0.015, 0.402, 0.013, new, maximum, "#1267C7")
+        label(fig, 0.704, y + 0.012, f"{count}건", 11, BLUE, "bold")
+        label(fig, 0.704, y - 0.011, f"{new}명", 11, "#1267C7", "bold")
+        card(fig, 0.809, y - 0.021, 0.126, 0.042, "#EAF3FF", 0.010)
+        label(fig, 0.872, y, f"{count/sum(consult):.1%}", 13, BLUE, "bold", ha="center")
+    block(fig, 0.050, 0.299, 0.900, 0.034, "#1767C5")
+    label(fig, 0.066, 0.316, "합계", 12, WHITE, "bold")
+    label(fig, 0.704, 0.316, f"{sum(consult)}건 / {sum(registered)}명", 12, WHITE, "bold")
 
     peak = max(range(len(rows)), key=lambda i: consult[i])
     peak_new = max(range(len(rows)), key=lambda i: registered[i])
-    insight(fig, 0.042, "상담 완료", f"{sum(consult)}건", "동일 예약자·전화번호 중복 제외", BLUE, "#EAF3FF")
-    insight(fig, 0.356, "상담 최다 부위", f"{categories[peak]} {consult[peak]}건", f"전체 상담의 {consult[peak]/sum(consult):.1%}", TEAL, "#E9F8F2")
-    insight(fig, 0.670, "신규 등록 최다", f"{categories[peak_new]} {registered[peak_new]}명", "신규 등록은 잠정 집계", ORANGE, "#FFF3EA")
-    label(fig, 0.042, 0.030, "※ 등록은 고객 명부와 매출기입장을 대조한 잠정 집계입니다.", 10, MUTED)
+    label(fig, 0.046, 0.251, "핵심 포인트", 17, NAVY, "bold")
+    for x, tint in ((0.042, "#EAF3FF"), (0.354, "#E9F8F2"), (0.666, "#FFF3EA")):
+        card(fig, x, 0.087, 0.292, 0.137, tint, 0.016)
+    label(fig, 0.060, 0.194, "상담 완료", 11, INK, "bold")
+    label(fig, 0.060, 0.143, f"{sum(consult)}건", 22, BLUE, "bold")
+    label(fig, 0.060, 0.105, "동일인 후속 예약 제외", 9, MUTED)
+    label(fig, 0.372, 0.194, "상담 최다 부위", 11, INK, "bold")
+    label(fig, 0.372, 0.143, f"{categories[peak]} {consult[peak]}건", 18, TEAL, "bold")
+    label(fig, 0.372, 0.105, f"전체 상담의 {consult[peak]/sum(consult):.1%}", 9, MUTED)
+    label(fig, 0.684, 0.194, "신규 등록 최다", 11, INK, "bold")
+    label(fig, 0.684, 0.143, f"{categories[peak_new]} {registered[peak_new]}명", 18, ORANGE, "bold")
+    label(fig, 0.684, 0.105, "신규 등록은 잠정 집계", 9, MUTED)
+    label(fig, 0.043, 0.046, "※ 상담과 신규 등록은 서로 다른 기준의 당월 집계로, 오른쪽은 상담 구성비입니다.", 9, MUTED)
     fig.savefig(output, dpi=120, facecolor=BG)
     plt.close(fig)
 
