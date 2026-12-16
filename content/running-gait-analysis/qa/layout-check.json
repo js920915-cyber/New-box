@@ -1,0 +1,108 @@
+﻿[
+    {
+        "card":  "01",
+        "size":  "1080x1350",
+        "contentBottom":  1183.8,
+        "bottomGap":  132.2,
+        "errors":  "",
+        "fonts":  {
+                      "headline":  "88px/850",
+                      "accent":  "88px/850",
+                      "note":  "36px/500",
+                      "body":  "44px/500",
+                      "strong":  "44px/750"
+                  }
+    },
+    {
+        "card":  "02",
+        "size":  "1080x1350",
+        "contentBottom":  1107.7,
+        "bottomGap":  208.3,
+        "errors":  "",
+        "fonts":  {
+                      "headline":  "84px/850",
+                      "accent":  "84px/850",
+                      "key":  "56px/800",
+                      "body":  "44px/500"
+                  }
+    },
+    {
+        "card":  "03",
+        "size":  "1080x1350",
+        "contentBottom":  1204,
+        "bottomGap":  112,
+        "errors":  "",
+        "fonts":  {
+                      "headline":  "84px/850",
+                      "accent":  "84px/850",
+                      "item":  "48px/800",
+                      "body":  "44px/500",
+                      "strong":  "44px/750"
+                  }
+    },
+    {
+        "card":  "04",
+        "size":  "1080x1350",
+        "contentBottom":  1222.5,
+        "bottomGap":  93.5,
+        "errors":  "",
+        "fonts":  {
+                      "headline":  "84px/850",
+                      "accent":  "32px/750",
+                      "note":  "36px/500",
+                      "ptitle":  "34px/800",
+                      "psub":  "28px/650",
+                      "vnum":  "36px/850",
+                      "vlab":  "28px/650",
+                      "pres warn":  "32px/750",
+                      "pres":  "32px/750",
+                      "body":  "44px/500",
+                      "strong":  "44px/750",
+                      "cite":  "30px/500"
+                  }
+    },
+    {
+        "card":  "05",
+        "size":  "1080x1350",
+        "contentBottom":  1141.3,
+        "bottomGap":  174.7,
+        "errors":  "",
+        "fonts":  {
+                      "headline":  "84px/850",
+                      "accent":  "84px/850",
+                      "body":  "44px/500",
+                      "strong":  "44px/750",
+                      "cite":  "30px/500"
+                  }
+    },
+    {
+        "card":  "06",
+        "size":  "1080x1350",
+        "contentBottom":  1147.6,
+        "bottomGap":  168.4,
+        "errors":  "",
+        "fonts":  {
+                      "headline":  "84px/850",
+                      "accent":  "56px/800",
+                      "item":  "48px/800",
+                      "note":  "36px/500",
+                      "key":  "56px/800"
+                  }
+    },
+    {
+        "card":  "07",
+        "size":  "1080x1350",
+        "contentBottom":  1158.9,
+        "bottomGap":  157.1,
+        "errors":  "",
+        "fonts":  {
+                      "headline":  "84px/850",
+                      "accent":  "56px/800",
+                      "body":  "44px/500",
+                      "P":  "32px/750",
+                      "farrow":  "32px/700",
+                      "key":  "56px/800",
+                      "note":  "36px/500"
+                  }
+    }
+]
