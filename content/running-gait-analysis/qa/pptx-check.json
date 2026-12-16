@@ -1,0 +1,52 @@
+﻿{
+    "pptx":  "C:\\Users\\jinso\\OneDrive\\문서\\AI-Secretary\\New-box\\content\\running-gait-analysis\\adobe-express\\running-gait-analysis-express.pptx",
+    "slides":  7,
+    "warnings":  [
+
+                 ],
+    "cards":  [
+                  {
+                      "card":  "01",
+                      "verticalShiftPx":  -1,
+                      "diffPct":  2.53,
+                      "pass":  true
+                  },
+                  {
+                      "card":  "02",
+                      "verticalShiftPx":  -1,
+                      "diffPct":  3.01,
+                      "pass":  true
+                  },
+                  {
+                      "card":  "03",
+                      "verticalShiftPx":  -1,
+                      "diffPct":  3.04,
+                      "pass":  true
+                  },
+                  {
+                      "card":  "04",
+                      "verticalShiftPx":  0,
+                      "diffPct":  3.45,
+                      "pass":  true
+                  },
+                  {
+                      "card":  "05",
+                      "verticalShiftPx":  -1,
+                      "diffPct":  3.67,
+                      "pass":  true
+                  },
+                  {
+                      "card":  "06",
+                      "verticalShiftPx":  -1,
+                      "diffPct":  5.51,
+                      "pass":  true
+                  },
+                  {
+                      "card":  "07",
+                      "verticalShiftPx":  -1,
+                      "diffPct":  4.07,
+                      "pass":  true
+                  }
+              ],
+    "result":  "PASS"
+}

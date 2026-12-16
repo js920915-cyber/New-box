@@ -54,11 +54,11 @@ h1,p{margin:0;text-align:center}
 .panel{flex:1;background:var(--tint);border-radius:20px;padding:28px 14px 26px;display:flex;flex-direction:column;align-items:center}
 .ptitle{font-size:34px;font-weight:800;line-height:1.3;letter-spacing:-.03em}
 .psub{font-size:28px;font-weight:650;line-height:1.3;color:var(--muted);letter-spacing:-.02em}
-.vbars{display:flex;align-items:flex-end;justify-content:center;gap:14px;height:280px;flex:none}
+.vbars{display:flex;align-items:flex-end;justify-content:center;gap:14px;height:262px;flex:none}
 .vcol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:120px;gap:8px}
 .vbar{width:76px;border-radius:10px 10px 0 0;flex:none}
 .vnum{font-size:36px;font-weight:850;line-height:1;letter-spacing:-.02em}
-.vlab{font-size:28px;font-weight:650;line-height:1.25;color:var(--muted);letter-spacing:-.03em}
+.vlab{height:70px;font-size:28px;font-weight:650;line-height:1.25;color:var(--muted);letter-spacing:-.03em}
 .base{width:400px;border-top:2px solid #b8c4ce;flex:none}
 .pres{font-size:32px;font-weight:750;line-height:1.34;letter-spacing:-.03em}
 .flow{display:flex;align-items:center;justify-content:center;gap:10px;width:888px;flex:none}
@@ -71,7 +71,7 @@ h1,p{margin:0;text-align:center}
 .snum p{font-size:40px;font-weight:850;color:#fff;line-height:1}
 .stxt{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .stxt p{text-align:left}
-</style></head><body><article class="card kind-end center"><svg class="card-frame" width="1080" height="1350" viewBox="0 0 1080 1350" aria-hidden="true"><rect x="35" y="35" width="1010" height="1280" rx="28" fill="none" stroke="#D0DCE5" stroke-width="2"/></svg><h1 class="headline">그래도 러닝 분석은<br><span class="accent">꼭 해요</span></h1><div style="height:36px;flex:none"></div><p class="body">어떻게 달리는지 알아야<br>어디에 부하가 가는지 보이니까요</p><div style="height:48px;flex:none"></div><div class="flow"><div class="fcell"><p>인터뷰</p></div><p class="farrow">→</p><div class="fcell"><p>신체 평가</p></div><p class="farrow">→</p><div class="fcell"><p>러닝 분석</p></div><p class="farrow">→</p><div class="fcell"><p>필요할 때만<br>교정</p></div></div><div style="height:52px;flex:none"></div><p class="key">“그대로 뛰셔도 돼요”도<br><span class="accent">분석 결과</span>예요</p><div style="height:16px;flex:none"></div><p class="body">무엇이 보였고, 왜 그대로 두는지<br>설명해 드려요</p><div style="height:48px;flex:none"></div><p class="note">같은 곳이 자꾸 아픈 러너에게 보내 주세요</p></article><script>// ?qa 로 열 때만 실행: contentBottom(실제 마지막 텍스트 줄/이미지), 안전영역, 넘침, 정렬, 폰트 크기를 기록한다.
+</style></head><body><article class="card kind-end center"><svg class="card-frame" width="1080" height="1350" viewBox="0 0 1080 1350" aria-hidden="true"><rect x="35" y="35" width="1010" height="1280" rx="28" fill="none" stroke="#D0DCE5" stroke-width="2"/></svg><h1 class="headline">그래도 러닝 분석은<br><span class="accent">꼭 해요</span></h1><div style="height:36px;flex:none"></div><p class="body">어떻게 달리는지 봐야<br>부담이 커질 만한 움직임을 살필 수 있어요</p><div style="height:48px;flex:none"></div><div class="flow"><div class="fcell"><p>인터뷰</p></div><p class="farrow">→</p><div class="fcell"><p>신체 평가</p></div><p class="farrow">→</p><div class="fcell"><p>러닝 분석</p></div><p class="farrow">→</p><div class="fcell"><p>필요할 때만<br>교정</p></div></div><div style="height:52px;flex:none"></div><p class="key">“지금 자세 그대로 뛰셔도 돼요”도<br><span class="accent">분석 결과</span>예요</p><div style="height:16px;flex:none"></div><p class="body">무엇이 보였고, 왜 그대로 두는지<br>설명해 드려요</p><div style="height:48px;flex:none"></div><p class="note">같은 곳이 자꾸 아픈 러너에게 보내 주세요</p></article><script>// ?qa 로 열 때만 실행: contentBottom(실제 마지막 텍스트 줄/이미지), 안전영역, 넘침, 정렬, 폰트 크기를 기록한다.
 if (location.search.includes('qa')) (async () => {
   await document.fonts.ready;
   await Promise.all([...document.images].map(i => i.decode().catch(() => {})));

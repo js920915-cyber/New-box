@@ -1,4 +1,4 @@
-# 러닝 자세 분석 — 기획안 v1 (2026-12-16, 대표 승인 전)
+# 러닝 자세 분석 — 기획안 v1 (2026-12-16, 대표 승인: A안 + 4장 같은 크기 그래프 2개)
 
 상의 기록: r-center-office `talk/2026-12-16-gait-analysis-cardnews.md` (윤서진 실장·고덕현 박사 각자 분석 → 검증 2회)
 참고 자료: Physio Insights Podcast EP32 "Running Gait Retraining: Are We Overcorrecting Form?" (출연 Vikash Sharma DPT, 진행 Jimmy Picard, 후원사 Runeasi = 러닝 분석 장비 회사)

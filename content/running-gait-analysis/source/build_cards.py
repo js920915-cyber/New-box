@@ -5,11 +5,11 @@ CSS += """
 .panel{flex:1;background:var(--tint);border-radius:20px;padding:28px 14px 26px;display:flex;flex-direction:column;align-items:center}
 .ptitle{font-size:34px;font-weight:800;line-height:1.3;letter-spacing:-.03em}
 .psub{font-size:28px;font-weight:650;line-height:1.3;color:var(--muted);letter-spacing:-.02em}
-.vbars{display:flex;align-items:flex-end;justify-content:center;gap:14px;height:280px;flex:none}
+.vbars{display:flex;align-items:flex-end;justify-content:center;gap:14px;height:262px;flex:none}
 .vcol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:120px;gap:8px}
 .vbar{width:76px;border-radius:10px 10px 0 0;flex:none}
 .vnum{font-size:36px;font-weight:850;line-height:1;letter-spacing:-.02em}
-.vlab{font-size:28px;font-weight:650;line-height:1.25;color:var(--muted);letter-spacing:-.03em}
+.vlab{height:70px;font-size:28px;font-weight:650;line-height:1.25;color:var(--muted);letter-spacing:-.03em}
 .base{width:400px;border-top:2px solid #b8c4ce;flex:none}
 .pres{font-size:32px;font-weight:750;line-height:1.34;letter-spacing:-.03em}
 .flow{display:flex;align-items:center;justify-content:center;gap:10px;width:888px;flex:none}
@@ -25,7 +25,7 @@ CSS += """
 """
 
 BLUE, GRAY = '#0879d8', '#9aa3ad'
-PAIN_PX = 200 / 6  # 통증 점수 1점당 막대 높이(px), 0~6점 → 0~200px
+PAIN_PX = 29  # 통증 1점당 막대 높이(px), 4.5점 → 131px
 
 
 def vcol(label, v, color, fmt='{:.1f}'):
@@ -41,8 +41,8 @@ def vcol_pending(label):
             f'<p class="vlab">{label}</p></div>')
 
 
-# Esculier 2018 값 (원문 표 확인 전: None → 확인 중 표시)
-ESC = None
+# Esculier 2018 표 2 VAS-R T20(20주째) 평균, ITT
+ESC = {'edu': 2.4, 'ex': 3.0, 'gait': 2.5}
 
 
 def panel_esculier():
@@ -55,17 +55,19 @@ def panel_esculier():
         res = '<p class="pres">셋 다 좋아졌고<br><span class="accent">차이는 뚜렷하지 않았어요</span></p>'
     return ('<div class="panel"><p class="ptitle">훈련 조절 교육에<br>자세 교정을 더하면?</p>'
             f'<p class="psub">{ESC_SUB}</p>' + gap(18)
-            + f'<div class="vbars">{bars}</div><div class="base"></div>' + gap(22) + res + '</div>')
+            + f'<div class="vbars">{bars}</div><div class="base"></div>' + gap(8)
+            + gap(14) + res + '</div>')
 
 
-ESC_SUB = '달릴 때 통증 · 끝나고 3개월 뒤'
+ESC_SUB = '달릴 때 통증 · 20주째<br>(10점 만점 · 시작 5.3~6.5점)'
 
 
 def panel_desouza():
     bars = vcol('안 함', 4.5, GRAY) + vcol('부드럽게<br>착지', 1.2, BLUE) + vcol('걸음 수<br>늘리기', 1.5, BLUE)
     return ('<div class="panel"><p class="ptitle">아무것도 안 할 때와<br>비교하면?</p>'
-            '<p class="psub">달릴 때 통증 · 6개월 뒤</p>' + gap(18)
-            + f'<div class="vbars">{bars}</div><div class="base"></div>' + gap(22)
+            '<p class="psub">달릴 때 통증 · 6개월 뒤<br>(10점 만점 · 시작 5.4~6.1점)</p>' + gap(18)
+            + f'<div class="vbars">{bars}</div><div class="base"></div>' + gap(8)
+            + gap(14)
             + '<p class="pres">자세 교정 쪽이<br><span class="accent">통증이 더 낮았어요</span></p></div>')
 
 
@@ -82,7 +84,7 @@ CARDS = [
         '<p class="body">자세 바꾸려고 분석 받으러 오신 분께<br>제가 드리는 <span class="strong">솔직한 답</span></p>']),
     # 2 답 먼저 (대표 상담 말투)
     ('kind-honest center', [
-        '<h1 class="headline">솔직히,<br>잘못된 걸 <span class="accent">못 찾을 때가</span><br><span class="accent">많아요</span></h1>', gap(96),
+        '<h1 class="headline">솔직히,<br>잘못된 걸 <span class="accent">못 찾을 때가</span><br><span class="accent">많아요</span></h1>', gap(100),
         '<div class="box" style="padding:40px 40px;gap:14px">'
         '<p class="key">원하시면 찾아 드릴 수는 있어요</p>'
         '<p class="body">영상에서 보이는 특징은<br>하나하나 짚어 드릴게요</p></div>', gap(96),
@@ -112,7 +114,7 @@ CARDS = [
         '<p class="cite">Vikash Sharma (PT) · Physio Insights Podcast EP32</p>']),
     # 6 그래서
     ('kind-when center', [
-        '<h1 class="headline">같은 곳이 또 아프다면,<br>그때 <span class="accent">자세를 봐요</span></h1>', gap(56),
+        '<h1 class="headline">같은 곳이 또 아프다면,<br>자세도 <span class="accent">더 자세히</span> 봐요</h1>', gap(56),
         '<div class="list" style="gap:34px">'
         + step('①', '최근 얼마나 뛰었나', '거리·속도를 갑자기 늘리진 않았는지')
         + step('②', '그 부위가 버틸 힘(capacity)', '근력과 움직임 평가')
@@ -124,13 +126,13 @@ CARDS = [
     # 7 센터
     ('kind-end center', [
         '<h1 class="headline">그래도 러닝 분석은<br><span class="accent">꼭 해요</span></h1>', gap(36),
-        '<p class="body">어떻게 달리는지 알아야<br>어디에 부하가 가는지 보이니까요</p>', gap(48),
+        '<p class="body">어떻게 달리는지 봐야<br>부담이 커질 만한 움직임을 살필 수 있어요</p>', gap(48),
         '<div class="flow">'
         '<div class="fcell"><p>인터뷰</p></div><p class="farrow">→</p>'
         '<div class="fcell"><p>신체 평가</p></div><p class="farrow">→</p>'
         '<div class="fcell"><p>러닝 분석</p></div><p class="farrow">→</p>'
         '<div class="fcell"><p>필요할 때만<br>교정</p></div></div>', gap(52),
-        '<p class="key">“그대로 뛰셔도 돼요”도<br><span class="accent">분석 결과</span>예요</p>', gap(16),
+        '<p class="key">“지금 자세 그대로 뛰셔도 돼요”도<br><span class="accent">분석 결과</span>예요</p>', gap(16),
         '<p class="body">무엇이 보였고, 왜 그대로 두는지<br>설명해 드려요</p>', gap(48),
         '<p class="note">같은 곳이 자꾸 아픈 러너에게 보내 주세요</p>']),
 ]

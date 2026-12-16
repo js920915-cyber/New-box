@@ -16,8 +16,8 @@
     {
         "card":  "02",
         "size":  "1080x1350",
-        "contentBottom":  1107.7,
-        "bottomGap":  208.3,
+        "contentBottom":  1109.7,
+        "bottomGap":  206.3,
         "errors":  "",
         "fonts":  {
                       "headline":  "84px/850",
@@ -43,8 +43,8 @@
     {
         "card":  "04",
         "size":  "1080x1350",
-        "contentBottom":  1222.5,
-        "bottomGap":  93.5,
+        "contentBottom":  1231.7,
+        "bottomGap":  84.3,
         "errors":  "",
         "fonts":  {
                       "headline":  "84px/850",
@@ -54,7 +54,6 @@
                       "psub":  "28px/650",
                       "vnum":  "36px/850",
                       "vlab":  "28px/650",
-                      "pres warn":  "32px/750",
                       "pres":  "32px/750",
                       "body":  "44px/500",
                       "strong":  "44px/750",
