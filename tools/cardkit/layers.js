@@ -5,7 +5,8 @@ if (location.search.includes('bg')) { const st = document.createElement('style')
 // ?layers 로 열 때만 실행: PPTX용 줄 단위 텍스트(스타일 구간 포함)와 배경 도형/사진 좌표를 JSON으로 기록한다.
 if (location.search.includes('layers')) (async () => {
   await document.fonts.ready;
-  await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
+  // 헤드리스에서 decode()가 끝나지 않는 사진이 있어 1.5초에서 끊는다
+  await Promise.all([...document.images].map(i => Promise.race([i.decode().catch(() => {}), new Promise(r => setTimeout(r, 1500))])));
   const card = document.querySelector('.card'), lines = [], shapes = [];
   const rgb = c => '#' + c.match(/\d+/g).slice(0, 3).map(n => (+n).toString(16).padStart(2, '0')).join('');
   for (const block of card.querySelectorAll('h1, p')) {

@@ -1,7 +1,7 @@
 // ?qa 로 열 때만 실행: contentBottom(실제 마지막 텍스트 줄/이미지), 안전영역, 넘침, 정렬, 폰트 크기를 기록한다.
 if (location.search.includes('qa')) (async () => {
   await document.fonts.ready;
-  await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
+  await Promise.all([...document.images].map(i => Promise.race([i.decode().catch(() => {}), new Promise(r => setTimeout(r, 1500))])));
   const card = document.querySelector('.card'), errors = [], fonts = {};
   let bottom = 0;
   const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);

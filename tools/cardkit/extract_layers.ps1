@@ -8,16 +8,23 @@ $src = Join-Path $root 'source'
 $build = Join-Path $root 'adobe-express/build'
 New-Item -ItemType Directory -Force $build | Out-Null
 $chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
+# 열려 있는 Chrome에 넘어가 빈 결과가 오지 않도록 헤드리스 전용 프로필을 쓴다
+$hp = Join-Path $env:TEMP 'cardkit-headless'
 $cards = @()
 foreach ($html in Get-ChildItem $src -Filter '*.html' | Where-Object Name -match '^\d\d\.html$' | Sort-Object Name) {
   $n = $html.BaseName
   $url = ([Uri]$html.FullName).AbsoluteUri
-  $dom = & $chrome --headless=new --disable-gpu --allow-file-access-from-files --virtual-time-budget=4000 --window-size=1080,1350 --dump-dom "$url`?layers" 2>$null | Out-String
-  $m = [regex]::Match($dom, '<pre id="layers-out">(.*?)</pre>', 'Singleline')
+  # 사진이 든 카드는 가끔 빈 DOM이 돌아온다: 카드마다 최대 5번 다시 시도
+  for ($try = 0; $try -lt 5; $try++) {
+    $dom = & $chrome --headless=new "--user-data-dir=$hp" --disable-gpu --allow-file-access-from-files --virtual-time-budget=4000 --window-size=1080,1350 --dump-dom "$url`?layers" 2>$null | Out-String
+    $m = [regex]::Match($dom, '<pre id="layers-out">(.*?)</pre>', 'Singleline')
+    if ($m.Success) { break }
+    Start-Sleep -Milliseconds 500
+  }
   if (-not $m.Success) { throw "layers not found: $n (build.py가 tools/cardkit/layers.js를 포함했는지 확인)" }
   $data = [System.Net.WebUtility]::HtmlDecode($m.Groups[1].Value) | ConvertFrom-Json
   # 배경(프레임·박스·선·도식 등 글자 외 전부)을 한 장 이미지로: PPTX 슬라이드 배경으로 넣어 클릭되지 않게 한다
-  & $chrome --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --allow-file-access-from-files --virtual-time-budget=4000 --window-size=1080,1350 "--screenshot=$(Join-Path $build "$n-bg.png")" "$url`?bg" 2>$null | Out-Null
+  & $chrome --headless=new "--user-data-dir=$hp" --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --allow-file-access-from-files --virtual-time-budget=4000 --window-size=1080,1350 "--screenshot=$(Join-Path $build "$n-bg.png")" "$url`?bg" 2>$null | Out-Null
   $i = 0
   foreach ($s in $data.shapes | Where-Object type -eq 'photo') {
     $i++
@@ -27,7 +34,7 @@ foreach ($html in Get-ChildItem $src -Filter '*.html' | Where-Object Name -match
       "<img src='$($s.src)' style='position:absolute;width:$($s.img.w)px;left:$($s.img.x - $s.x)px;top:$($s.img.y - $s.y)px'></div></body></html>"
     [IO.File]::WriteAllText($page, $html, (New-Object Text.UTF8Encoding $false))
     $out = Join-Path $build "$n-photo$i.png"
-    & $chrome --headless=new --disable-gpu --hide-scrollbars --allow-file-access-from-files --virtual-time-budget=3000 "--force-device-scale-factor=$k" "--window-size=$([int]$s.w),$([int]$s.h)" "--screenshot=$out" ([Uri]$page).AbsoluteUri 2>$null | Out-Null
+    & $chrome --headless=new "--user-data-dir=$hp" --disable-gpu --hide-scrollbars --allow-file-access-from-files --virtual-time-budget=3000 "--force-device-scale-factor=$k" "--window-size=$([int]$s.w),$([int]$s.h)" "--screenshot=$out" ([Uri]$page).AbsoluteUri 2>$null | Out-Null
     Remove-Item -LiteralPath $page
     $s | Add-Member -NotePropertyName file -NotePropertyValue "$n-photo$i.png" -Force
   }
