@@ -38,7 +38,7 @@ if (location.search.includes('layers')) (async () => {
     if (parseFloat(cs.borderBottomWidth) > 0) shapes.push({type: 'line', x: b.left, y: b.bottom - parseFloat(cs.borderBottomWidth), w: b.width, h: parseFloat(cs.borderBottomWidth), fill: rgb(cs.borderBottomColor)});
     if (el.tagName.toLowerCase() === 'svg') shapes.push({type: 'unsupported', what: 'inline svg', x: b.left, y: b.top, w: b.width, h: b.height});
     if (el.tagName === 'IMG') {  // overflow:hidden 부모가 있으면 그 영역이 보이는 사진(크롭)
-      const clip = getComputedStyle(el.parentElement).overflow === 'hidden' ? el.parentElement : el;
+      const clip = (!el.classList.contains('brand-logo') && getComputedStyle(el.parentElement).overflow === 'hidden') ? el.parentElement : el;
       const c = clip.getBoundingClientRect();
       shapes.push({type: 'photo', x: c.left, y: c.top, w: c.width, h: c.height, src: el.getAttribute('src'), alt: el.alt || '사진',
         img: {x: b.left, y: b.top, w: b.width, h: b.height, naturalW: el.naturalWidth, naturalH: el.naturalHeight}});
