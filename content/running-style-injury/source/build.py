@@ -111,6 +111,11 @@ def tr(s, ko, a, b):
     return (f'<div class="tr"><div style="width:110px">{man("p", s, k)}</div><div style="width:210px"><p class="tn">{ko}</p></div>'
             f'<div style="width:284px"><p class="td">{a}%</p></div><div style="width:284px"><p class="td">{b}%</p></div></div>')
 
+def tr2(ko, a, b):
+    return (f'<div class="tr" style="height:80px"><div style="width:320px"><p class="tn">{ko}</p></div>'
+            f'<div style="width:284px"><p class="td">{a}%</p></div><div style="width:284px"><p class="td">{b}%</p></div></div>')
+def grp(ko): return f'<p class="key accent" style="font-size:38px">{ko}</p>'
+
 
 CARDS = [
     ('kind-cover center', [
@@ -134,29 +139,33 @@ CARDS = [
         '<div style="width:284px"><p class="th">안 다친 러너<br>454명</p></div><div style="width:284px"><p class="th">다친 러너<br>177명</p></div></div>',
         tr('hop', '홉', '32.8', '31.6'), tr('bounce', '바운스', '27.1', '28.8'), tr('stick', '스틱', '16.3', '15.3'),
         tr('push', '푸시', '13.0', '13.0'), tr('sit', '싯', '10.8', '11.3'), gap(40),
-        '<p class="key">스타일 비율이 비슷했죠?<br><span class="accent">뚜렷한 차이가 없었어요</span></p>', gap(18), CITE]),
+        '<p class="key">러닝 스타일로는<br><span class="accent">뚜렷한 차이가 없었어요</span></p>', gap(18), CITE]),
+    ('kind-table center', [
+        '<h1 class="headline"><span class="accent">듀티팩터</span>도<br><span class="accent">착지 패턴</span>도 비슷했어요</h1>', gap(28),
+        '<div style="display:flex;width:888px;height:96px;align-items:center;flex:none"><div style="width:320px"><p class="th"> </p></div>'
+        '<div style="width:284px"><p class="th">안 다친 러너<br>454명</p></div><div style="width:284px"><p class="th">다친 러너<br>177명</p></div></div>',
+        grp('듀티팩터 (발이 땅에 붙어 있는 시간 비율)'), gap(6),
+        tr2('낮음', '45.4', '46.9'), tr2('중간', '34.8', '32.2'), tr2('높음', '19.8', '20.9'), gap(24),
+        grp('착지 패턴'), gap(6),
+        tr2('뒤꿈치', '79.5', '80.2'), tr2('중간발', '15.9', '15.8'), tr2('앞발', '4.6', '4.0'), gap(28),
+        '<p class="key">전체 부상과 <span class="accent">뚜렷한 관련이 없었어요</span></p>', gap(14), CITE]),
     ('kind-graph center', [
-        '<h1 class="headline"><span class="warn">정강이</span> 부상은<br>아직 <span class="accent">참고만!</span></h1>', gap(36),
-        img('fig3a', 888, 494, alt='논문 그림 3a 정강이 부상 추정 확률'),
-        wrap(888, 52, *[at(x - 100, 6, 200, f'<p class="lab">{k}</p>') for x, k in ((168, '바운스'), (373, '푸시'), (577, '스틱'), (785, '홉'))]),
-        gap(26), '<p class="body">푸시의 부상 확률이 바운스보다 높게 추정됐지만</p>', gap(10),
-        '<p class="key">정강이를 다친 사람이 <span class="warn">14명</span>뿐이라<br>오차 범위가 너무 넓어요</p>', gap(16),
-        '<p class="cite">싯은 추정이 불안정해 제외 · Urbaczka et al., Gait Posture 2027</p>']),
-    ('kind-graph center', [
-        '<h1 class="headline"><span class="accent">무릎</span>은 어땠을까?</h1>', gap(36),
+        '<h1 class="headline">그런데 <span class="accent">케이던스</span>는?</h1>', gap(36),
         img('fig4', 888, 607, alt='논문 그림 4 케이던스와 무릎 부상 추정 확률'),
         wrap(888, 54, at(70, 6, 300, '<p class="lab">← 케이던스 낮음</p>'), at(588, 6, 300, '<p class="lab">케이던스 높음 →</p>')),
-        gap(36), '<p class="key">케이던스가 높은 러너일수록<br>무릎 부상 확률이 <span class="accent">낮게 추정</span>됐어요</p>', gap(18), CITE]),
-    ('kind-both center', [
-        '<h1 class="headline"><span class="accent">달리는 모습</span>과 <span class="warn">훈련량</span><br>둘 다 봐야 해요</h1>', gap(48),
-        img('legs_still', 888, 490, alt='달리는 다리 옆모습'), gap(48),
-        '<p class="key">케이던스가 낮은데<br>훈련량까지 많으면?</p>', gap(16),
-        '<p class="body">몸에 쌓이는 부담이 <span class="strong">클 수 있다고</span><br>연구팀은 봤어요</p>']),
+        gap(36), '<p class="key">분당 9.7스텝 높은 러너는<br><span class="accent">무릎 부상 오즈가 27% 낮았어요</span></p>', gap(18),
+        '<p class="cite">속도는 보정하지 않음 · Urbaczka et al., Gait Posture 2027</p>']),
     ('kind-stance center', [
-        '<h1 class="headline">저는 묻지도<br>따지지도 않고</h1>', gap(36),
-        img('watch180', 888, 493, alt='케이던스 180 금지', box=(888, 460), y=-16), gap(32),
-        '<h1 class="headline">케이던스 180에<br>맞추라고 <span class="warn">안 합니다</span></h1>', gap(24),
-        '<p class="body"><span class="strong">훈련량 · 몸 상태 · 달리는 모습</span><br>먼저 봅니다</p>']),
+        '<h1 class="headline">그럼 <span class="accent">몇으로</span><br>뛰어야 할까?</h1>', gap(30),
+        img('watch180', 888, 493, alt='케이던스 180 금지', box=(888, 440), y=-26), gap(30),
+        '<p class="body">속도마다 적당한 케이던스는 <span class="strong">아직 몰라요</span></p>', gap(26),
+        '<p class="key">그래서 저는 묻지도 따지지도 않고</p>', gap(8),
+        '<h1 class="headline">케이던스 180에<br>맞추라고 <span class="warn">안 합니다</span></h1>']),
+    ('kind-both center', [
+        '<h1 class="headline"><span class="warn">무릎이 아픈</span><br>러너라면?</h1>', gap(44),
+        img('legs_still', 888, 490, alt='달리는 다리 옆모습'), gap(44),
+        '<p class="key">케이던스를 조심스럽게<br>살펴볼 <span class="accent">힌트</span>는 돼요</p>', gap(18),
+        '<p class="body">올리면 낫는다는 뜻은 아니에요</p>']),
     ('kind-end center', [
         '<h1 class="headline">모두에게 맞는<br>스타일은 <span class="accent">없어요</span></h1>', gap(44),
         img('happy', 888, 592, box=(888, 500), y=-70, alt='손잡고 웃으며 달리는 러너들'), gap(44),

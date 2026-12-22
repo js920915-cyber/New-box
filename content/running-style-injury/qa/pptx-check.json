@@ -26,31 +26,31 @@
                   {
                       "card":  "04",
                       "verticalShiftPx":  -1,
-                      "diffPct":  2.97,
+                      "diffPct":  2.72,
                       "pass":  true
                   },
                   {
                       "card":  "05",
                       "verticalShiftPx":  -1,
-                      "diffPct":  3.69,
+                      "diffPct":  3.9,
                       "pass":  true
                   },
                   {
                       "card":  "06",
-                      "verticalShiftPx":  -1,
-                      "diffPct":  2.31,
+                      "verticalShiftPx":  0,
+                      "diffPct":  2.26,
                       "pass":  true
                   },
                   {
                       "card":  "07",
-                      "verticalShiftPx":  0,
-                      "diffPct":  2.77,
+                      "verticalShiftPx":  -1,
+                      "diffPct":  3.34,
                       "pass":  true
                   },
                   {
                       "card":  "08",
-                      "verticalShiftPx":  -1,
-                      "diffPct":  2.43,
+                      "verticalShiftPx":  0,
+                      "diffPct":  1.63,
                       "pass":  true
                   },
                   {
