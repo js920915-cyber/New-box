@@ -2,8 +2,8 @@
     {
         "card":  "01",
         "size":  "1080x1350",
-        "contentBottom":  1228.7,
-        "bottomGap":  87.3,
+        "contentBottom":  1220.7,
+        "bottomGap":  95.3,
         "errors":  "",
         "fonts":  {
                       "headline":  "88px/850",
@@ -13,8 +13,8 @@
     {
         "card":  "02",
         "size":  "1080x1350",
-        "contentBottom":  1219.8,
-        "bottomGap":  96.2,
+        "contentBottom":  1224.1,
+        "bottomGap":  91.9,
         "errors":  "",
         "fonts":  {
                       "headline":  "84px/850",
@@ -27,13 +27,14 @@
     {
         "card":  "03",
         "size":  "1080x1350",
-        "contentBottom":  1206.6,
-        "bottomGap":  109.4,
+        "contentBottom":  1188.6,
+        "bottomGap":  127.4,
         "errors":  "",
         "fonts":  {
                       "key":  "56px/800",
-                      "accent":  "56px/800",
+                      "accent":  "84px/850",
                       "headline t70":  "68px/850",
+                      "headline":  "84px/850",
                       "body":  "44px/500",
                       "strong":  "44px/750"
                   }
@@ -41,8 +42,8 @@
     {
         "card":  "04",
         "size":  "1080x1350",
-        "contentBottom":  1223.3,
-        "bottomGap":  92.7,
+        "contentBottom":  1221.3,
+        "bottomGap":  94.7,
         "errors":  "",
         "fonts":  {
                       "headline":  "84px/850",
@@ -57,17 +58,16 @@
     {
         "card":  "05",
         "size":  "1080x1350",
-        "contentBottom":  1223.6,
-        "bottomGap":  92.4,
+        "contentBottom":  1218.6,
+        "bottomGap":  97.4,
         "errors":  "",
         "fonts":  {
+                      "warn":  "56px/800",
                       "headline":  "84px/850",
-                      "warn":  "84px/850",
+                      "accent":  "84px/850",
                       "lab":  "34px/800",
-                      "SPAN":  "56px/800",
-                      "key":  "56px/800",
                       "body":  "44px/500",
-                      "strong":  "44px/750",
+                      "key":  "56px/800",
                       "cite":  "30px/500"
                   }
     },
@@ -88,14 +88,13 @@
     {
         "card":  "07",
         "size":  "1080x1350",
-        "contentBottom":  1215.8,
-        "bottomGap":  100.2,
+        "contentBottom":  1212.6,
+        "bottomGap":  103.4,
         "errors":  "",
         "fonts":  {
                       "accent":  "84px/850",
                       "headline":  "84px/850",
                       "warn":  "84px/850",
-                      "lab":  "34px/800",
                       "key":  "56px/800",
                       "body":  "44px/500",
                       "strong":  "44px/750"
@@ -104,12 +103,11 @@
     {
         "card":  "08",
         "size":  "1080x1350",
-        "contentBottom":  1209.6,
-        "bottomGap":  106.4,
+        "contentBottom":  1215.6,
+        "bottomGap":  100.4,
         "errors":  "",
         "fonts":  {
                       "headline":  "84px/850",
-                      "huge":  "184px/850",
                       "warn":  "84px/850",
                       "strong":  "44px/750",
                       "body":  "44px/500"
@@ -118,8 +116,8 @@
     {
         "card":  "09",
         "size":  "1080x1350",
-        "contentBottom":  1174.9,
-        "bottomGap":  141.1,
+        "contentBottom":  1221.9,
+        "bottomGap":  94.1,
         "errors":  "",
         "fonts":  {
                       "headline":  "84px/850",

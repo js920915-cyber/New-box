@@ -8,55 +8,55 @@
                   {
                       "card":  "01",
                       "verticalShiftPx":  -1,
-                      "diffPct":  1.33,
+                      "diffPct":  1.48,
                       "pass":  true
                   },
                   {
                       "card":  "02",
                       "verticalShiftPx":  0,
-                      "diffPct":  1.75,
+                      "diffPct":  1.68,
                       "pass":  true
                   },
                   {
                       "card":  "03",
-                      "verticalShiftPx":  -1,
-                      "diffPct":  2.73,
+                      "verticalShiftPx":  0,
+                      "diffPct":  2.94,
                       "pass":  true
                   },
                   {
                       "card":  "04",
                       "verticalShiftPx":  -1,
-                      "diffPct":  2.73,
+                      "diffPct":  2.97,
                       "pass":  true
                   },
                   {
                       "card":  "05",
-                      "verticalShiftPx":  0,
-                      "diffPct":  3.36,
+                      "verticalShiftPx":  -1,
+                      "diffPct":  3.69,
                       "pass":  true
                   },
                   {
                       "card":  "06",
-                      "verticalShiftPx":  0,
-                      "diffPct":  2.09,
+                      "verticalShiftPx":  -1,
+                      "diffPct":  2.31,
                       "pass":  true
                   },
                   {
                       "card":  "07",
-                      "verticalShiftPx":  -1,
-                      "diffPct":  2.93,
+                      "verticalShiftPx":  0,
+                      "diffPct":  2.67,
                       "pass":  true
                   },
                   {
                       "card":  "08",
                       "verticalShiftPx":  -1,
-                      "diffPct":  2.85,
+                      "diffPct":  2.43,
                       "pass":  true
                   },
                   {
                       "card":  "09",
                       "verticalShiftPx":  0,
-                      "diffPct":  2.08,
+                      "diffPct":  2.05,
                       "pass":  true
                   }
               ],
