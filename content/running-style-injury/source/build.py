@@ -111,8 +111,8 @@ def tr(s, ko, a, b):
     return (f'<div class="tr"><div style="width:110px">{man("p", s, k)}</div><div style="width:210px"><p class="tn">{ko}</p></div>'
             f'<div style="width:284px"><p class="td">{a}%</p></div><div style="width:284px"><p class="td">{b}%</p></div></div>')
 
-def tr2(ko, a, b):
-    return (f'<div class="tr" style="height:80px"><div style="width:320px"><p class="tn">{ko}</p></div>'
+def tr2(ko, a, b, fs=46):
+    return (f'<div class="tr" style="height:80px"><div style="width:320px"><p class="tn" style="font-size:{fs}px">{ko}</p></div>'
             f'<div style="width:284px"><p class="td">{a}%</p></div><div style="width:284px"><p class="td">{b}%</p></div></div>')
 def grp(ko): return f'<p class="key accent" style="font-size:38px">{ko}</p>'
 
@@ -146,8 +146,8 @@ CARDS = [
         '<div style="width:284px"><p class="th">안 다친 러너<br>454명</p></div><div style="width:284px"><p class="th">다친 러너<br>177명</p></div></div>',
         grp('듀티팩터 (발이 땅에 붙어 있는 시간 비율)'), gap(6),
         tr2('낮음', '45.4', '46.9'), tr2('중간', '34.8', '32.2'), tr2('높음', '19.8', '20.9'), gap(24),
-        grp('착지 패턴'), gap(6),
-        tr2('뒤꿈치', '79.5', '80.2'), tr2('중간발', '15.9', '15.8'), tr2('앞발', '4.6', '4.0'), gap(28),
+        grp('착지 패턴 (Footstrike pattern)'), gap(6),
+        tr2('Rearfoot (뒤꿈치)', '79.5', '80.2', 34), tr2('Midfoot (중간발)', '15.9', '15.8', 34), tr2('Forefoot (앞발)', '4.6', '4.0', 34), gap(28),
         '<p class="key">전체 부상과 <span class="accent">뚜렷한 관련이 없었어요</span></p>', gap(14), CITE]),
     ('kind-graph center', [
         '<h1 class="headline">그런데 <span class="accent">케이던스</span>는?</h1>', gap(36),
@@ -157,10 +157,11 @@ CARDS = [
         '<p class="cite">속도는 보정하지 않음 · Urbaczka et al., Gait Posture 2027</p>']),
     ('kind-stance center', [
         '<h1 class="headline">그럼 <span class="accent">몇으로</span><br>뛰어야 할까?</h1>', gap(30),
-        img('watch180', 888, 493, alt='케이던스 180 금지', box=(888, 440), y=-26), gap(30),
-        '<p class="body">속도마다 적당한 케이던스는 <span class="strong">아직 몰라요</span></p>', gap(26),
+        img('watch180', 888, 493, alt='케이던스 180 금지', box=(888, 316), y=-88), gap(26),
+        '<p class="body">속도마다 적당한 케이던스는 <span class="strong">아직 몰라요</span></p>', gap(20),
         '<p class="key">그래서 저는 묻지도 따지지도 않고</p>', gap(8),
-        '<h1 class="headline">케이던스 180에<br>맞추라고 <span class="warn">안 합니다</span></h1>']),
+        '<h1 class="headline">케이던스 180에<br>맞추라고 <span class="warn">안 합니다</span></h1>', gap(22),
+        '<p class="body">다만 무릎 부상이 있다면 케이던스 조정은<br><span class="strong accent">상황에 따라 사용해볼 수 있어요</span></p>']),
     ('kind-both center', [
         '<h1 class="headline"><span class="warn">무릎이 아픈</span><br>러너라면?</h1>', gap(44),
         img('legs_still', 888, 490, alt='달리는 다리 옆모습'), gap(44),

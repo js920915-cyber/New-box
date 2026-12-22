@@ -66,7 +66,7 @@
                       "headline":  "84px/850",
                       "th":  "34px/750",
                       "key accent":  "38px/800",
-                      "tn":  "46px/850",
+                      "tn":  "34px/850",
                       "td":  "46px/750",
                       "key":  "56px/800",
                       "cite":  "30px/500"
@@ -89,8 +89,8 @@
     {
         "card":  "07",
         "size":  "1080x1350",
-        "contentBottom":  1220.4,
-        "bottomGap":  95.6,
+        "contentBottom":  1218.2,
+        "bottomGap":  97.8,
         "errors":  "",
         "fonts":  {
                       "headline":  "84px/850",
@@ -98,7 +98,8 @@
                       "body":  "44px/500",
                       "strong":  "44px/750",
                       "key":  "56px/800",
-                      "warn":  "84px/850"
+                      "warn":  "84px/850",
+                      "strong accent":  "44px/750"
                   }
     },
     {

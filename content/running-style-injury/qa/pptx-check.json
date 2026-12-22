@@ -31,8 +31,8 @@
                   },
                   {
                       "card":  "05",
-                      "verticalShiftPx":  -1,
-                      "diffPct":  3.9,
+                      "verticalShiftPx":  0,
+                      "diffPct":  4.36,
                       "pass":  true
                   },
                   {
@@ -43,8 +43,8 @@
                   },
                   {
                       "card":  "07",
-                      "verticalShiftPx":  -1,
-                      "diffPct":  3.34,
+                      "verticalShiftPx":  0,
+                      "diffPct":  4.34,
                       "pass":  true
                   },
                   {
