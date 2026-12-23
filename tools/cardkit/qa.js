@@ -18,7 +18,10 @@ if (location.search.includes('qa')) (async () => {
     if (cs.textAlign !== 'center') errors.push('not centered: ' + el.className);
   }
   for (const img of card.querySelectorAll('img')) {
-    if (img.classList.contains('brand-logo')) continue;  // 하단 로고(brand.py)는 정해진 자리라 검사·contentBottom에서 뺀다
+    if (img.classList.contains('brand-logo')) {  // 하단 로고(brand.py)는 contentBottom에서 빼고, 테두리 선(y=1314)에 닿는지만 본다
+      if (img.getBoundingClientRect().bottom > 1306) errors.push('logo touches frame line');
+      continue;
+    }
     const clip = getComputedStyle(img.parentElement).overflow === 'hidden' ? img.parentElement : img; const b = clip.getBoundingClientRect(); bottom = Math.max(bottom, b.bottom);
     if (b.left < 88 || b.right > 992 || b.bottom > 1252) errors.push('unsafe img');
   }

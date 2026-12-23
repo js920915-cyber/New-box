@@ -55,9 +55,12 @@ foreach ($e in $exports) {
     if ([math]::Abs($p.R - $q.R) + [math]::Abs($p.G - $q.G) + [math]::Abs($p.B - $q.B) -gt 120) { $diff++ } } }
   $pa = Profile $a; $pb = Profile $b; $best = 0; $bestv = 1e18
   foreach ($d in -10..10) { $v = 0; for ($y = 120; $y -lt 1230; $y++) { $v += [math]::Pow($pa[$y] - $pb[$y + $d], 2) }; if ($v -lt $bestv) { $bestv = $v; $best = $d } }
-  $ok = ([math]::Abs($best) -le 2) -and ($diff / $total -lt 0.08)
+  # 아래 테두리 선(y=1314~1315)이 원본엔 있는데 PPTX에서 하얗게 끊긴 곳을 센다 (로고 흰 바탕이 선을 덮는 문제)
+  $gap = 0; for ($x = 70; $x -lt 1010; $x++) { if ($a.GetPixel($x, 1314).R -lt 240 -and $b.GetPixel($x, 1314).R -gt 245 -and $b.GetPixel($x, 1315).R -gt 245) { $gap++ } }
+  if ($gap -gt 0) { $warn += "card $($e.BaseName): frame line broken ${gap}px" }
+  $ok = ($gap -eq 0) -and ([math]::Abs($best) -le 2) -and ($diff / $total -lt 0.08)
   if (-not $ok) { $fail = $true }
-  $rows += [pscustomobject]@{card = $e.BaseName; verticalShiftPx = $best; diffPct = [math]::Round(100 * $diff / $total, 2); pass = $ok}
+  $rows += [pscustomobject]@{card = $e.BaseName; verticalShiftPx = $best; diffPct = [math]::Round(100 * $diff / $total, 2); frameGapPx = $gap; pass = $ok}
   $a.Dispose(); $b.Dispose()
 }
 if ($warn.Count) { $fail = $true }

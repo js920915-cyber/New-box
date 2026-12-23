@@ -32,7 +32,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
       await p2.goto('file://' + cropPage); fs.unlinkSync(cropPage);
       await p2.evaluate(() => Promise.all([...document.images].map(i => i.decode().catch(() => {}))));
       s.file = `${n}-photo${k}.png`;
-      await p2.screenshot({ path: path.join(build, s.file) }); await p2.close();
+      await p2.screenshot({ path: path.join(build, s.file), omitBackground: true }); await p2.close();
     }
     cards.push({ card: n, lines: data.lines, shapes: data.shapes });
     const mob = await browser.newPage({ viewport: { width: 360, height: 450 } });

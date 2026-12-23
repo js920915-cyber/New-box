@@ -34,7 +34,8 @@ foreach ($html in Get-ChildItem $src -Filter '*.html' | Where-Object Name -match
       "<img src='$($s.src)' style='position:absolute;width:$($s.img.w)px;left:$($s.img.x - $s.x)px;top:$($s.img.y - $s.y)px'></div></body></html>"
     [IO.File]::WriteAllText($page, $html, (New-Object Text.UTF8Encoding $false))
     $out = Join-Path $build "$n-photo$i.png"
-    & $chrome --headless=new "--user-data-dir=$hp" --disable-gpu --hide-scrollbars --allow-file-access-from-files --virtual-time-budget=3000 "--force-device-scale-factor=$k" "--window-size=$([int]$s.w),$([int]$s.h)" "--screenshot=$out" ([Uri]$page).AbsoluteUri 2>$null | Out-Null
+    # 투명 배경으로 캡처한다: 흰색으로 채우면 로고가 카드 테두리 선을 덮어 끊긴다 (2026-12-23 대표 지적)
+    & $chrome --headless=new "--user-data-dir=$hp" --disable-gpu --hide-scrollbars --default-background-color=00000000 --allow-file-access-from-files --virtual-time-budget=3000 "--force-device-scale-factor=$k" "--window-size=$([int]$s.w),$([int]$s.h)" "--screenshot=$out" ([Uri]$page).AbsoluteUri 2>$null | Out-Null
     Remove-Item -LiteralPath $page
     $s | Add-Member -NotePropertyName file -NotePropertyValue "$n-photo$i.png" -Force
   }

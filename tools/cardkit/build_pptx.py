@@ -24,6 +24,7 @@ as_list = lambda v: v if isinstance(v, list) else ([] if v is None else [v])  # 
 ONLY = os.environ.get('CARDKIT_ONLY')
 if ONLY:
     cards = [c for c in cards if c['card'] == ONLY]; OUT = OUT.with_name(f'{ROOT.name}-express-{ONLY}.pptx')
+cards = as_list(cards)  # 카드가 한 장이면 PowerShell JSON이 배열이 아니다
 for c in cards:
     c['shapes'] = as_list(c['shapes']); c['lines'] = as_list(c['lines'])
     for l in c['lines']:

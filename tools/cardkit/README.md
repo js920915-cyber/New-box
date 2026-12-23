@@ -65,6 +65,7 @@ verify_pptx_lo.py 결과는 LO-PASS/LO-FAIL이며 PowerPoint PASS가 아니다. 
 
 ## 하단 로고 (대표 지정 2026-12-21, 모든 카드뉴스 기본)
 - 홀수 장 = `templates/brand/logo_rsports_kr.png`(R스포츠재활센터), 짝수 장 = `templates/brand/logo_return_to_sports.png`(Return to Sports 필기체). **일부러 번갈아 쓴다.**
-- 자리: 가로 가운데, 위 y=1267, 너비 260px(한글)·230px(영문) — 대표가 직접 넣은 최종본(미니멀 신발 PFP)을 잰 값. 코드: `tools/cardkit/brand.py`의 `logo(i)`.
+- 자리: 가로 가운데, **아래쪽 y=1303**(테두리 선 y=1314와 11px 간격), 너비 260px(한글)·210px(영문).
+- **로고 때문에 테두리 선이 끊기면 안 된다**(2026-12-23 대표). 원인은 PPTX용 로고를 흰 바탕으로 캡처한 것이었다 → `extract_layers.ps1`이 투명 배경으로 캡처하고, `verify_pptx.ps1`의 `frameGapPx`가 0이 아니면 FAIL, `qa.js`는 로고가 선에 가까우면 오류를 낸다. 코드: `tools/cardkit/brand.py`의 `logo(i)`.
 - 주제의 build_tail.py에서 `from brand import logo` 후 `{FRAME}{내용}{logo(i)}</article>`로 붙인다. PPTX에는 따로 움직일 수 있는 사진으로 들어간다.
-- qa.js는 `.brand-logo`를 안전영역 검사·contentBottom에서 뺀다(정해진 자리라서).
+- qa.js는 `.brand-logo`를 contentBottom에서 뺀다(정해진 자리라서).
