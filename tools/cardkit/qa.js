@@ -18,8 +18,9 @@ if (location.search.includes('qa')) (async () => {
     if (cs.textAlign !== 'center') errors.push('not centered: ' + el.className);
   }
   for (const img of card.querySelectorAll('img')) {
-    if (img.classList.contains('brand-logo')) {  // 하단 로고(brand.py)는 contentBottom에서 빼고, 테두리 선(y=1314)에 닿는지만 본다
-      if (img.getBoundingClientRect().bottom > 1306) errors.push('logo touches frame line');
+    if (img.classList.contains('brand-logo')) {  // 하단 로고(brand.py)는 contentBottom에서 빼고, 게시물마다 자리·크기가 같은지만 본다 (2026-12-23 대표)
+      const b = img.getBoundingClientRect(), same = (x, y, w) => Math.abs(b.left - x) < .5 && Math.abs(b.top - y) < .5 && Math.abs(b.width - w) < .5;
+      if (!same(411.1, 1267, 260) && !same(427.3, 1266.3, 230)) errors.push('logo moved or resized');
       continue;
     }
     const clip = getComputedStyle(img.parentElement).overflow === 'hidden' ? img.parentElement : img; const b = clip.getBoundingClientRect(); bottom = Math.max(bottom, b.bottom);
