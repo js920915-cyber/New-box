@@ -88,3 +88,6 @@
 - 2026-12-22 | Claude·Codex | 해석 오류 | 스타일 분류에만 확인되는 '다리 길이 보정'을 무릎 회귀의 케이던스에도 붙여 씀 → 변수 정의는 그 분석을 설명한 문단에서 따로 확인한다 | 같은 대화방
 - 2026-12-23 | Claude | 기타(도구 결함·검사 빠짐) | PPTX용 로고를 흰 바탕으로 캡처해 짝수 장 Return to Sports 로고가 카드 아래 테두리 선을 덮어 끊김(대표가 게시 후 발견). 전체 픽셀 차이만 봐서 PASS로 통과함 → 투명 배경 캡처, verify_pptx의 frameGapPx가 0이 아니면 FAIL. 납품 전 PNG뿐 아니라 PPTX 렌더의 로고·테두리도 확대해 본다 | tools/cardkit/README.md 하단 로고
 - 2026-12-23 | Claude | 대표 의도 오해 | 선 끊김만 고치면 되는데 로고를 위로 올리고 줄여 전 게시물과 달라짐(대표 지적: "전 게시물들과 크기와 위치를 동일하게") → 지적받은 것만 고치고, 로고·테두리처럼 게시물마다 반복되는 요소는 전 게시물과 겹쳐 비교해 같은지 확인한다 | tools/cardkit/README.md 하단 로고
+- 2026-12-26 | Claude | 대표 의도 오해 | 강사 PDF에 레그 익스텐션 사진과 원본 표가 있는데 AI 이미지와 직접 그린 막대그래프로 만듦(대표 지적) → 제작 전 받은 자료의 사진을 전부 꺼내 보고 거기서 먼저 고른다 | r-center-office/talk/2026-12-26-acl-prewebinar-cardnews.md
+- 2026-12-26 | Claude | 조건 누락 | 합의문 권고를 "가벼운 부하라면 바로 가능"으로 크게 써 단독 ACL 재건술 조건이 뒤로 밀림(Codex 지적) → 권고의 대상·부하 조건은 결론과 같은 칸에 쓴다 | 같은 대화방
+- 2026-12-26 | Claude | 기타(도구 사용) | 카드에 큰 PNG를 넣고 Git Bash에서 make_all을 돌려 PPTX 추출이 멈추고 한글이 깨짐 → 사진은 JPG로 가볍게, make_all은 PowerShell에서 [Console]::OutputEncoding을 UTF8로 맞추고 실행 | content/acl-leg-extension-webinar/source/make_photos.py
