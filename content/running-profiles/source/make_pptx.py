@@ -62,7 +62,7 @@ def pic(o):
     else: im.save(b,'JPEG',quality=93)
     b.seek(0); return b
 TIMING='''<p:timing %s><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst><p:par><p:cTn id="3" fill="hold"><p:stCondLst><p:cond delay="indefinite"/><p:cond evt="onBegin" delay="0"><p:tn val="2"/></p:cond></p:stCondLst><p:childTnLst><p:par><p:cTn id="4" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:par><p:cTn id="5" presetID="1" presetClass="mediacall" presetSubtype="0" fill="hold" nodeType="afterEffect"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:cmd type="call" cmd="playFrom(0.0)"><p:cBhvr><p:cTn id="6" dur="%d" fill="hold"/><p:tgtEl><p:spTgt spid="%d"/></p:tgtEl></p:cBhvr></p:cmd></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq><p:video><p:cMediaNode mute="1"><p:cTn id="7" repeatCount="indefinite" fill="hold" display="0"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="%d"/></p:tgtEl></p:cMediaNode></p:video></p:childTnLst></p:cTn></p:par></p:tnLst></p:timing>'''
-with ThreadPoolExecutor(4) as ex: cards=list(ex.map(grab,range(1,14)))
+with ThreadPoolExecutor(4) as ex: cards=list(ex.map(grab,range(1,10)))
 pr=Presentation(); pr.slide_width=Emu(1080*PX); pr.slide_height=Emu(1350*PX)
 bg=Image.new('RGB',(2160,2700),'white'); ImageDraw.Draw(bg).rounded_rectangle((68,68,2092,2632),58,outline='#D0DCE5',width=4); bb=io.BytesIO(); bg.save(bb,'PNG')
 for n,els in enumerate(cards,1):
@@ -82,7 +82,7 @@ for n,els in enumerate(cards,1):
         t=o['t']
         if t=='box':
             add(sp(new(),'패널 배경' if o.get('panel') else '박스' if o['h']>4 else '구분선',o['x'],o['y'],o['w'],o['h'],rr(o['w'],o['h'],o['rad']),solid(o['fill']),'<a:ln><a:noFill/></a:ln>'))
-            if o.get('panel') and 3<=n<=9: movie()
+            if o.get('panel') and 3<=n<=8: movie()
         elif t=='img':
             b,c=o['b'],o['c']; x0,y0=max(b['x'],c['x']),max(b['y'],c['y']); x1,y1=min(b['x']+b['w'],c['x']+c['w']),min(b['y']+b['h'],c['y']+c['h'])
             q=s.shapes.add_picture(pic(o),e(x0),e(y0),e(x1-x0),e(y1-y0)); q._element.nvPicPr.cNvPr.set('id',str(new())); q.name='로고' if o['logo'] else '사진'
@@ -90,8 +90,8 @@ for n,els in enumerate(cards,1):
             if o['rad'] and not o['blend']:
                 g=q._element.spPr.find('{http://schemas.openxmlformats.org/drawingml/2006/main}prstGeom'); g.getparent().replace(g,parse_xml(rr(x1-x0,y1-y0,o['rad']).replace('<a:prstGeom','<a:prstGeom '+NS,1)))
             if n==1 and not o['logo']: q._element.spPr.append(parse_xml(f'<a:ln {NS} w="14288">{solid("#d5dde4")}</a:ln>')); q._element.spPr.append(parse_xml(f'<a:effectLst {NS}><a:outerShdw blurRad="{e(50)}" dist="{e(18)}" dir="5400000" algn="ctr" rotWithShape="0"><a:srgbClr val="0F2337"><a:alpha val="26000"/></a:srgbClr></a:outerShdw></a:effectLst>'))
-        elif t=='circle': add(sp(new(),'표시 원' if n>9 else '도표 점',o['ox']+o['cx']-o['rr'],o['oy']+o['cy']-o['rr'],2*o['rr'],2*o['rr'],'<a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom>',solid(*o['fill']),ln(o)))
-        elif t=='path': pn+=1; add(path(new(),'화살표' if o['arrow'] else f'퍼즐 조각 {pn}' if n==13 else '도표 값' if pn==6 else '도표 바탕',o))
+        elif t=='circle': add(sp(new(),'도표 점',o['ox']+o['cx']-o['rr'],o['oy']+o['cy']-o['rr'],2*o['rr'],2*o['rr'],'<a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom>',solid(*o['fill']),ln(o)))
+        elif t=='path': pn+=1; add(path(new(),'화살표' if o['arrow'] else '도표 값' if pn==6 else '도표 바탕',o))
         elif t=='text': add(text(new(),o))
-pr.core_properties.title='러닝 프로파일 5가지'; pr.core_properties.author='R스포츠재활센터'
+pr.core_properties.title='같은 속도인데, 왜 달리는 모습은 다를까?'; pr.core_properties.author='R스포츠재활센터'
 pr.save(T/'draft/running-profiles.pptx'); print('저장',sum(len(c) for c in cards))
