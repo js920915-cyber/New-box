@@ -4,15 +4,15 @@ from pathlib import Path
 H=Path(__file__).resolve().parent; T=H.parent; sys.path.insert(0,str(T.parents[1]/'tools/cardkit'))
 from brand import logo
 R=json.load(open(H/'radar.json'))
-AX=[('cadence',['케이던스']),('stance',['발 닿는','시간']),('stiffness',['다리','뻣뻣함']),('grf',['최대 힘','(추정)']),('osc',['위아래','움직임']),('duty',['듀티팩터']),('vsm',['매끄러움','(위아래)']),('apsm',['매끄러움','(앞뒤)']),('latsm',['매끄러움','(좌우)'])]
+AX=[('cadence',['Cadence']),('stance',['Stance','time']),('stiffness',['Vertical','stiffness']),('grf',['Peak','GRF']),('osc',['Vertical','oscillation']),('duty',['Duty factor']),('vsm',['Smoothness','(vertical)']),('apsm',['Smoothness','(AP)']),('latsm',['Smoothness','(lateral)'])]
 C={'P1':'#4C9DFF','P2':'#35D08A','P3':'#FFD23F','P4':'#FF8A3C','P5':'#FF6FB5'}
 D={'P1':'#1769D2','P2':'#12834F','P3':'#9A7400','P4':'#C9560B','P5':'#C22F7C'}
 P={ # 제목 두 줄, 강조할 축, 설명, 연구진 제안
-'P1':('스텝은 느긋하고,','발은 오래 닿아요',['cadence','stance','duty','grf'],'케이던스가 낮은데도 최대 힘은 <b>낮은 편</b>','케이던스, 굳이 안 올려도 될 수 있어요'),
-'P2':('스텝은 빠르고,','위로는 덜 튀어요',['cadence','osc','duty','grf'],'움직임이 매끄럽고 최대 힘도 <b>낮은 편</b>','이 유형에는 따로 제안한 게 없어요'),
-'P3':('스텝은 느긋하고,','위아래로 많이 움직여요',['cadence','osc','stance','stiffness'],'다리는 덜 뻣뻣하고 최대 힘은 <b>중간</b>','케이던스를 올리는 연습이 어울릴 수 있어요'),
-'P4':('위로 많이 튀고,','발은 짧게 닿아요',['osc','stance','duty','grf'],'최대 힘이 다섯 유형 중 <b>가장 높게</b> 나왔어요','덜 튀고, 발을 더 오래 딛고, 부드럽게 뛰는 연습'),
-'P5':('스텝은 빠르고,','다리는 뻣뻣한 편이에요',['cadence','stiffness','stance','osc'],'최대 힘은 중간, 대신 <b>스텝 수가 많아요</b>','디딜 때 다리의 뻣뻣함을 조절하는 훈련')}
+'P1':('스텝은 느긋하고,','발은 오래 닿아요',['cadence','stance','duty','grf'],'스텝이 느긋한데도 힘은 <b>낮은 편</b>',('이 그룹에서는 케이던스가<br>바꿔야 할 변수가 아닐 수도 있어요','땅에 더 오래 닿아서, 힘을 흡수할 시간이 더 많아요')),
+'P2':('스텝은 빠르고,','위로는 덜 튀어요',['cadence','osc','duty','grf'],'움직임이 매끄럽고 힘도 <b>낮은 편</b>',('빠르고 효율적이고 정교해요<br>리듬도 좋고 움직임도 부드러워요','')),
+'P3':('스텝은 느긋하고,','위아래로 많이 움직여요',['cadence','osc','stance','stiffness'],'다리는 덜 뻣뻣하고 힘은 <b>중간</b>',('케이던스를 올리는 연습에<br>가장 잘 반응할 것 같은 그룹이에요','규칙이라고 하진 말아 주세요. 아직 시험해 보지 않았어요')),
+'P4':('위로 많이 튀고,','발은 짧게 닿아요',['osc','stance','duty','grf'],'다섯 유형 중 <b>가장 높게</b> 나왔어요',('소리를 크게 내지 말고 달려 보라고 하면<br>제가 본 러너들은 대개 덜 튀었어요','이런 연습은 선택지예요. 꼭 해야 하는 건 아니에요')),
+'P5':('스텝은 빠르고,','다리는 뻣뻣한 편이에요',['cadence','stiffness','stance','osc'],'힘은 중간, 대신 <b>스텝 수가 많아요</b>',('달리는 모습을 꼭 바꾸지 않아도<br>몸에 맞춰 훈련할 수 있어요','힘을 흡수하고 탄성 에너지를 감당하도록 몸을 훈련해요'))}
 CSS=re.search(r'<style>(.*?)</style>',(T.parent/'running-style-injury/source/02.html').read_text(encoding='utf8'),re.S).group(1)+'''
 .card{padding:66px 70px 98px}.tag{font-size:36px;font-weight:850;color:#fff;border-radius:40px;padding:4px 30px;line-height:1.3}
 .h2{font-size:64px;font-weight:850;line-height:1.2;letter-spacing:-.035em;margin-top:12px}
@@ -25,7 +25,7 @@ CSS=re.search(r'<style>(.*?)</style>',(T.parent/'running-style-injury/source/02.
 '''
 FR='<svg class="card-frame" width="1080" height="1350"><rect x="35" y="35" width="1010" height="1280" rx="28" fill="none" stroke="#D0DCE5" stroke-width="2"/></svg>'
 def page(n,body): (H/f'draft{n:02d}.html').write_text(f'<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>{CSS}</style></head><body><article class="card">{FR}{logo(n)}{body}</article></body></html>',encoding='utf8')
-def radar(p,cx=604,cy=296,RR=182):
+def radar(p,cx=596,cy=274,RR=164):
     q=lambda i,z:(cx+RR*(.2+.8*(z+2)/4)*math.cos(math.radians(-108+40*i)),cy+RR*(.2+.8*(z+2)/4)*math.sin(math.radians(-108+40*i)))
     pt=lambda zs:' '.join(f'{x:.1f},{y:.1f}' for x,y in(q(i,z) for i,z in enumerate(zs)))
     s='<svg width="940" height="590" font-family="Noto Sans KR">'
@@ -34,13 +34,13 @@ def radar(p,cx=604,cy=296,RR=182):
     for i,(a,l) in enumerate(AX):
         k=a in P[p][2]; x,y=q(i,zs[i]); s+=f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{10 if k else 5}" fill="{"#fff" if k else C[p]}" stroke="{C[p]}" stroke-width="4"/>'
         t=math.radians(-108+40*i); lx,ly=cx+(RR+26)*math.cos(t),cy+(RR+(34 if abs(math.sin(t))>.8 else 26))*math.sin(t)
-        an='middle' if abs(math.cos(t))<.35 else('start' if math.cos(t)>0 else 'end'); fs=(29 if a=='grf' else 32) if k else 26; L=list(l)
-        if k: L[0 if a=='grf' else -1]+=' ▲' if zs[i]>0 else ' ▼'
+        an='middle' if abs(math.cos(t))<.35 else('start' if math.cos(t)>0 else 'end'); fs=31 if k else(22 if a in('vsm','apsm','latsm') else 26); L=list(l)
+        if k: L[-1]+=' ▲' if zs[i]>0 else ' ▼'
         lh=fs*1.2; y0=ly-(len(L)-1)*lh/2+fs*.35
         if math.sin(t)<-.8: y0=ly-(len(L)-1)*lh
         if math.sin(t)>.8: y0=ly+fs*.7
         for j,w in enumerate(L): s+=f'<text x="{lx:.0f}" y="{y0+j*lh:.0f}" text-anchor="{an}" font-size="{fs}" font-weight="{850 if k else 500}" letter-spacing="-1" fill="{C[p] if k else "#b9cdd6"}">{w}</text>'
-    return s+'<text x="604" y="570" text-anchor="middle" font-size="24" font-weight="500" fill="#dbe8ee">흰 점선 = 79명 평균 · 바깥으로 갈수록 높아요</text></svg>'
+    return s+'<text x="596" y="526" text-anchor="middle" font-size="22" font-weight="500" fill="#dbe8ee">흰 점선 = 79명 평균 · 바깥으로 갈수록 높아요</text></svg>'
 N={'P1':12,'P2':16,'P3':15,'P4':14,'P5':22}                      # 표 1 인원
 F={'P1':2.23,'P2':2.24,'P3':2.32,'P4':2.43,'P5':2.31}            # 표 1 최대 지면반력 중앙값(체중의 배수, 계산값)
 CSS+='''.fr{display:flex;gap:12px;margin-top:9px}.fr>div{width:178px;border-radius:16px;background:#f1f3f5;padding:5px 0 7px;color:#5b6570}.fr .p{font-size:26px;font-weight:750;line-height:1.2}.fr .v{font-size:40px;font-weight:850;line-height:1.12;letter-spacing:-.02em}
@@ -49,10 +49,21 @@ CSS+='''.fr{display:flex;gap:12px;margin-top:9px}.fr>div{width:178px;border-radi
 .bub{width:850px;border-radius:30px;padding:20px 38px;font-size:46px;font-weight:650;letter-spacing:-.03em;text-align:left;line-height:1.3}.bub b{font-weight:850}
 .row{display:flex;width:900px;text-align:left;padding:12px 0;border-bottom:2px solid #e3e9ee;font-size:39px;letter-spacing:-.035em;line-height:1.28;align-items:center;justify-content:flex-start}.row p{text-align:left}.row .q{width:225px;font-weight:850;color:var(--blue,#0b78d0);flex:none}.row .w{font-weight:650}
 '''
+CSS+='''.ft{font-size:35px;font-weight:650;letter-spacing:-.03em;margin-top:12px;line-height:1.25}.ft b{font-weight:850}
+.fb{display:flex;gap:16px;width:940px;margin-top:8px}.big{width:352px;height:124px;border-radius:20px;color:#fff;padding-top:8px}.big .x{font-size:36px;font-weight:850;letter-spacing:-.03em;line-height:62px}.big .y{font-size:29px;font-weight:650;letter-spacing:-.025em;line-height:1.25}
+.rt{width:572px}.dd{font-size:35px;font-weight:650;letter-spacing:-.035em;line-height:44px}.dd b{font-weight:850}
+.rt .fr{gap:8px;margin-top:6px}.rt .fr>div{width:108px;padding:4px 0 6px;border-radius:14px}.rt .fr .p{font-size:22px}.rt .fr .v{font-size:29px}
+.qt{width:940px;margin-top:12px;background:var(--tint);border-radius:20px;padding:12px 20px 14px}.ql{font-size:27px;font-weight:800;letter-spacing:-.025em;line-height:1.25}.qq{font-size:39px;font-weight:850;letter-spacing:-.035em;line-height:1.27;margin-top:3px}.qs{font-size:29px;font-weight:650;color:var(--muted);letter-spacing:-.03em;line-height:1.3;margin-top:4px}
+'''
 for i,p in enumerate(P):
     a,b,_,d,g=P[p]
     fr=''.join(f'<div style="{"background:"+D[p]+";color:#fff" if k==p else ""}"><p class="p">{k}</p><p class="v">{v:.2f}배</p></div>' for k,v in F.items())
-    page(4+i,f'<p class="tag" style="background:{D[p]}">{p} · 79명 중 {N[p]}명</p><h1 class="h2" style="font-size:58px;margin-top:6px">{a}<br><span style="color:{D[p]}">{b}</span></h1><div class="panel" style="margin-top:12px">{radar(p)}</div><p class="d" style="font-size:40px;margin-top:10px">{d}</p><div class="fr">{fr}</div><p class="cap">한 스텝의 최대 힘, 체중의 몇 배? (계산으로 추정한 중앙값)</p><div class="sug" style="margin-top:8px;padding:7px 20px"><p class="a" style="font-size:27px">연구진 제안{"" if p=="P2" else " · 효과는 아직 시험 전"}</p><p class="b" style="font-size:39px">{g}</p></div><p class="src" style="font-size:21px;margin-top:6px">Leporace et al., Sports Health 2026: 표 1, 그림 {i+1}(한글로 다시 그림, 근삿값), 부록 영상</p>')
+    q,sub=g
+    page(4+i,f'''<p class="tag" style="background:{D[p]};margin-top:-14px">{p} · 79명 중 {N[p]}명</p><h1 class="h2" style="font-size:58px;margin-top:4px">{a}<br><span style="color:{D[p]}">{b}</span></h1><div class="panel" style="margin-top:10px;height:540px">{radar(p)}</div>
+<p class="ft">한 발 디딜 때, 땅에서 받는 <b>가장 큰 힘</b></p>
+<div class="fb"><div class="big" style="background:{D[p]}"><p class="x">몸무게의 <span style="font-size:54px">{F[p]:.2f}배</span></p><p class="y">60kg이면 약 {F[p]*60:.0f}kg의 힘</p></div><div class="rt"><p class="dd">{d}</p><div class="fr">{fr}</div></div></div>
+<div class="qt" style="border-color:{D[p]}"><p class="ql" style="color:{D[p]}">{"논문 저자의 말" if p=="P2" else "꼭 바꿔야 할까? 논문 저자의 말"}</p><p class="qq">“{q.replace("“","‘").replace("”","’")}”</p>{f'<p class="qs">“{sub}”</p>' if sub else '<p class="qs">이 유형에는 바꾸라고 제안한 것이 없어요</p>'}</div>
+<p class="src" style="font-size:20px;margin-top:7px">Leporace et al., Sports Health 2026: 표 1(힘은 계산한 추정값, 중앙값), 그림 {i+1}, 부록 영상 · 저자 인터뷰(번역)</p>''')
 page(1,'''<div style="height:22px"></div><h1 class="h2" style="font-size:92px;line-height:1.16">이상적인 러닝 자세,<br><span class="accent">정말 있을까?</span></h1><p class="d" style="font-size:44px;margin-top:20px">러너 79명의 달리기를 들여다본 연구</p>
 <div style="margin-top:38px;width:930px;height:720px;border-radius:14px;overflow:hidden;box-shadow:0 18px 50px rgba(15,35,55,.26),0 0 0 1.5px #d5dde4;position:relative;background:#fff"><img src="../assets/paper/cover.png" style="width:930px;display:block"></div>
 <p class="src" style="margin-top:20px">Leporace et al., Sports Health 2026;18(1):222-229</p>''')
@@ -113,7 +124,7 @@ page(13,f'''<div style="height:22px"></div><h1 class="h2" style="font-size:88px"
 <p class="d" style="font-size:44px;margin-top:32px">훈련량, 잠, 먹는 것, 내 몸의 힘도 함께 봐야 해요</p><p class="key warn" style="margin-top:26px;font-size:60px">아프지 말고 재밌게 뛰세요 ♥</p>''')
 from concurrent.futures import ThreadPoolExecutor
 def shot(n): subprocess.run(['C:/Program Files/Google/Chrome/Application/chrome.exe','--headless=new','--disable-gpu','--hide-scrollbars','--allow-file-access-from-files','--virtual-time-budget=4000','--window-size=1080,1350',f'--user-data-dir={Path(sys.argv[1])/str(n)}',f'--screenshot={T}/draft/{n:02d}.png',(H/f'draft{n:02d}.html').as_uri()],capture_output=True,timeout=50)
-with ThreadPoolExecutor(4) as e: list(e.map(shot,range(1,14)))
+with ThreadPoolExecutor(4) as e: ONLY=[int(x) for x in sys.argv[2].split(',')] if len(sys.argv)>2 and sys.argv[2][0].isdigit() else list(range(1,14)); list(e.map(shot,ONLY))
 # 영상 얹기: 검은 배경은 비치게(밝은 쪽 선택), 가장자리는 흐리게
 import numpy as np
 from PIL import Image
@@ -129,7 +140,7 @@ def video(n):
     d=(H/f'draft{n:02d}.html').read_text(encoding='utf8'); dark=base[:,:,0].astype(int)+base[:,:,1]+base[:,:,2]<200
     top=int(np.argmax(dark[:,90:200].mean(1)>.95))   # 패널 위쪽 y
     if n in(3,9): L=[(clip(p,272,340),70+188*k-42,top+6) for k,p in enumerate(P)]; tot=246
-    else: L=[(clip(list(P)[n-4],416,520),{"P2":66,"P5":78}.get(list(P)[n-4],40),top+42)]; tot=len(L[0][0])*3
+    else: L=[(clip(list(P)[n-4],400,500),{"P2":66,"P5":78}.get(list(P)[n-4],40),top+20)]; tot=len(L[0][0])*3
     # PPTX에 넣을 조각 영상
     X0=min(max(x,72) for c,x,y in L); Y0=min(y for c,x,y in L); X1=min(1008,max(x+c.shape[2] for c,x,y in L)); Y1=max(y+c.shape[1] for c,x,y in L); X0,Y0,X1=(80,Y0+4,1000) if n in(3,9) else(X0,Y0,X1); X1-=(X1-X0)%2; Y1-=(Y1-Y0)%2
     json.dump([int(X0),int(Y0),int(X1-X0),int(Y1-Y0)],open(T/f'assets/video/card{n:02d}.json','w'))
@@ -147,7 +158,7 @@ def video(n):
         if t==0: Image.fromarray(f).save(T/f'draft/{n:02d}.png')
         ff.stdin.write(f.tobytes())
     ff.stdin.close(); ff.wait(); fp.stdin.close(); fp.wait()
-with ThreadPoolExecutor(3) as e: list(e.map(video,[3,4,5,6,7,8,9]))
+with ThreadPoolExecutor(3) as e: list(e.map(video,[n for n in range(3,10) if n in ONLY]))
 W=Image.new('RGB',(2240,2750),'gray')
 for k,n in enumerate(range(6 if len(sys.argv)>2 else 1,14)): W.paste(Image.open(T/f'draft/{n:02d}.png').convert('RGB').resize((540,675)),((k%4)*560,(k//4)*690))
 W.save(Path(sys.argv[1])/'d.png')
