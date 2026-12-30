@@ -1,4 +1,4 @@
-"""러닝 프로파일 카드 9장(2026-12-31 방향: 바꿔야 할 것이 아니라 어떤 특성의 러너인가). 3~8장은 부록 영상을 얹은 MP4. 13장 버전은 draft_v13.py. 거미줄 수치는 radar.json(원문 그림 1~5를 읽은 근삿값)."""
+"""러닝 프로파일 카드 10장(2026-12-31 방향: 바꿔야 할 것이 아니라 어떤 특성의 러너인가). 4~9장은 부록 영상을 얹은 MP4. 13장 버전은 draft_v13.py. 거미줄 수치는 radar.json(원문 그림 1~5를 읽은 근삿값)."""
 import json, math, sys, subprocess, re
 from pathlib import Path
 H=Path(__file__).resolve().parent; T=H.parent; sys.path.insert(0,str(T.parents[1]/'tools/cardkit'))
@@ -65,32 +65,39 @@ CSS+='''.ch{display:flex;gap:12px;justify-content:center;margin-top:16px}.ch>div
 for i,p in enumerate(P):
     a,b,ks,q=P[p]
     chips=''.join(f'<div class="{"up" if R[p][k]>0 else ""}" style="{"background:"+D[p] if R[p][k]>0 else "color:#5b6570"}"><p>{KO[k]} {"↑" if R[p][k]>0 else "↓"}</p></div>' for k in KO if k in ks)
-    page(3+i,f'''<p class="tag" style="background:{D[p]};margin-top:-10px">{p} · 79명 중 {N[p]}명</p><h1 class="h2" style="font-size:62px;margin-top:8px">{a}<br><span style="color:{D[p]}">{b}</span></h1><div class="ch">{chips}</div>
+    page(4+i,f'''<p class="tag" style="background:{D[p]};margin-top:-10px">{p} · 79명 중 {N[p]}명</p><h1 class="h2" style="font-size:62px;margin-top:8px">{a}<br><span style="color:{D[p]}">{b}</span></h1><div class="ch">{chips}</div>
 <div class="panel" style="margin-top:18px">{radar(p)}</div>
 <div class="qt"><p class="ql" style="color:{D[p]}">논문 저자의 말</p><p class="qq"{' style="font-size:40px"' if p=="P5" else ""}>“{q}”</p></div>
 <p class="src" style="font-size:20px;margin-top:12px">↑↓ 79명 평균과 비교 · Leporace et al., Sports Health 2026: 그림 {i+1}, 부록 영상 · 저자 인터뷰(의역)</p>''')
 page(1,'''<div style="height:14px"></div><h1 class="h2" style="font-size:92px;line-height:1.16">같은 속도인데,<br><span class="accent">왜 달리는 모습은 다를까?</span></h1><p class="d" style="font-size:44px;margin-top:20px">러너 79명의 달리기를 들여다본 연구</p>
 <div style="margin-top:34px;width:930px;height:720px;border-radius:14px;overflow:hidden;box-shadow:0 18px 50px rgba(15,35,55,.26),0 0 0 1.5px #d5dde4;position:relative;background:#fff"><img src="../assets/paper/cover.png" style="width:930px;display:block"></div>
 <p class="src" style="margin-top:20px">Leporace et al., Sports Health 2026;18(1):222-229</p>''')
+page(2,'''<div style="height:34px"></div><h1 class="h2" style="font-size:80px">같은 움직임을 봤는데<br><span class="accent">연구마다 말이 달라요</span></h1>
+<p class="d" style="margin-top:28px"><b>장경인대증후군(무릎 바깥쪽 통증)</b>을 겪은 러너는<br>달릴 때 허벅지가 안쪽으로 더 모일까?</p>
+<div class="bub" style="background:#fdeeee;margin:34px 60px 0 0">어떤 연구는 “네, <b class="warn">더 모여요</b>”</div>
+<div class="bub" style="background:#eaf4fd;margin:20px 0 0 60px">다른 연구는 “아니요, 오히려 <b class="accent">덜 모여요</b>”</div>
+<div class="bub" style="background:#f1f3f5;margin:20px 60px 0 0">또 다른 연구는 “<b>차이를 못 찾았어요</b>”</div>
+<p class="key" style="margin-top:46px;line-height:1.35">그래서 <span class="accent">움직임 하나만</span> 보고<br>좋다, 나쁘다 말하기 어려워요</p>
+<p class="src" style="margin-top:24px">Willwacher et al., Sports Med 2022 (체계적 고찰)</p>''')
 g=lambda k,v:f'<div class="g"><p class="k">{k}</p><p class="v">{v}</p></div>'
-page(2,f'''<h1 class="h2" style="font-size:68px;margin-top:0">같은 속도로 뛰게 하고<br><span class="accent">움직임 9가지</span>를 봤어요</h1>
+page(3,f'''<h1 class="h2" style="font-size:68px;margin-top:0">그래서 이번엔<br><span class="accent">움직임 9가지를 한꺼번에</span> 봤어요</h1>
 <div class="ph" style="width:940px;height:250px;margin-top:20px"><img src="../assets/photos/shoe_both_low.jpg" style="left:0;top:-58px;width:940px"></div>
-<div style="margin-top:8px"><div class="row"><p class="q">누구를?</p><p class="w">취미로 달리는 러너 <b>79명</b></p></div><div class="row"><p class="q">몸 상태는?</p><p class="w">최근 1년, 러닝으로 다리가 아파<br><b>일주일 이상 쉬거나 줄인 적 없음</b></p></div><div class="row" style="border:0"><p class="q">어떻게?</p><p class="w">시속 10.5km로 달리며 <b>3차원 동작 분석</b></p></div></div>
+<div style="margin-top:8px"><div class="row"><p class="q">누구를?</p><p class="w">취미로 달리는 러너 <b>79명</b></p></div><div class="row"><p class="q">몸 상태는?</p><p class="w">최근 1년, 러닝으로 다리가 아파<br><b>일주일 이상 쉬거나 줄인 적 없음</b></p></div><div class="row" style="border:0"><p class="q">어떻게?</p><p class="w"><b>같은 속도</b>로 달리며 3차원 동작 분석</p></div></div>
 <div class="gl">{g("케이던스","1분 동안의 step 수")}{g("접지시간","발이 땅에 닿아 있는 시간")}{g("수직강성","땅을 디딜 때 다리가 버티는 정도")}{g("수직이동","몸이 위아래로 움직이는 폭")}</div>
 <p class="key" style="margin-top:22px;font-size:52px">달리는 특성이 <span class="accent">다섯 가지</span>로 나뉘었어요</p>
 <p class="src" style="margin-top:6px">Leporace et al., Sports Health 2026 · 사진: AI 생성</p>''')
 lab=''.join(f'<div style="position:absolute;left:{188*k}px;width:188px;bottom:14px;text-align:center;color:#fff"><p style="font-size:38px;font-weight:850;color:{C[p]};line-height:1.15">{p}</p><p style="font-size:29px;font-weight:650;line-height:1.2">{N[p]}명</p></div>' for k,p in enumerate(P))
-page(8,f'''<div style="height:30px"></div><p class="d" style="font-size:46px;font-weight:800;color:#5b6570">논문 저자의 말</p><h1 class="h2" style="font-size:96px;margin-top:10px">“틀린 달리기는<br><span class="accent">없어요</span>”</h1>
+page(9,f'''<div style="height:30px"></div><p class="d" style="font-size:46px;font-weight:800;color:#5b6570">논문 저자의 말</p><h1 class="h2" style="font-size:96px;margin-top:10px">“틀린 달리기는<br><span class="accent">없어요</span>”</h1>
 <div class="panel" style="height:440px;margin-top:40px">{lab}</div>
 <p class="d" style="font-size:47px;margin-top:40px;line-height:1.4">최근 1년, 아파서 오래 쉬거나 줄인 적 없는<br>러너들도 달리는 특성은 <b>다섯 가지</b>로 달랐어요</p>
 <p class="src" style="margin-top:20px">Leporace et al., Sports Health 2026: 부록 영상 · 저자 인터뷰</p>''')
-page(9,'''<div style="height:6px"></div><h1 class="h2" style="font-size:76px">달리기 분석은<br><span class="accent">잘 뛰나 못 뛰나</span>가 아니에요</h1>
+page(10,'''<div style="height:6px"></div><h1 class="h2" style="font-size:76px">달리기 분석은<br><span class="accent">잘 뛰나 못 뛰나</span>가 아니에요</h1>
 <div style="display:flex;gap:16px;margin-top:34px"><div class="ph" style="width:462px;height:500px"><img src="../assets/photos/shoe_pro4_run.jpg" style="left:-98px;top:0;width:750px"></div><div class="ph" style="width:462px;height:500px"><img src="../assets/photos/shoe_alpha_run.jpg" style="left:-20px;top:0;width:750px"></div></div>
 <div class="qt" style="margin-top:28px"><p class="ql" style="color:#0b78d0">논문 저자의 말</p><p class="qq">“내 몸이 어떤 부담을 다루고 있는지<br>알아보는 거예요”</p></div>
 <p class="key warn" style="margin-top:30px;font-size:60px">아프지 말고 재밌게 뛰세요 ♥</p><p class="src" style="margin-top:12px">저자 인터뷰(의역) · 사진: AI 생성, 신발 광고 아님</p>''')
 from concurrent.futures import ThreadPoolExecutor
 def shot(n): subprocess.run(['C:/Program Files/Google/Chrome/Application/chrome.exe','--headless=new','--disable-gpu','--hide-scrollbars','--allow-file-access-from-files','--virtual-time-budget=4000','--window-size=1080,1350',f'--user-data-dir={Path(sys.argv[1])/str(n)}',f'--screenshot={T}/draft/{n:02d}.png',(H/f'draft{n:02d}.html').as_uri()],capture_output=True,timeout=50)
-with ThreadPoolExecutor(4) as e: ONLY=[int(x) for x in sys.argv[2].split(',')] if len(sys.argv)>2 and sys.argv[2][0].isdigit() else list(range(1,10)); list(e.map(shot,ONLY))
+with ThreadPoolExecutor(4) as e: ONLY=[int(x) for x in sys.argv[2].split(',')] if len(sys.argv)>2 and sys.argv[2][0].isdigit() else list(range(1,11)); list(e.map(shot,ONLY))
 # 영상 얹기: 검은 배경은 비치게(밝은 쪽 선택), 가장자리는 흐리게
 import numpy as np
 from PIL import Image
@@ -105,10 +112,10 @@ def video(n):
     base=np.array(Image.open(T/f'draft/{n:02d}.png').convert('RGB'))
     d=(H/f'draft{n:02d}.html').read_text(encoding='utf8'); dark=base[:,:,0].astype(int)+base[:,:,1]+base[:,:,2]<200
     top=int(np.argmax(dark[:,90:200].mean(1)>.95))   # 패널 위쪽 y
-    if n==8: L=[(clip(p,272,340),70+188*k-42,top+6) for k,p in enumerate(P)]; tot=246
-    else: L=[(clip(list(P)[n-3],416,520),{"P2":66,"P5":78}.get(list(P)[n-3],40),top+40)]; tot=len(L[0][0])*3
+    if n==9: L=[(clip(p,272,340),70+188*k-42,top+6) for k,p in enumerate(P)]; tot=246
+    else: L=[(clip(list(P)[n-4],416,520),{"P2":66,"P5":78}.get(list(P)[n-4],40),top+40)]; tot=len(L[0][0])*3
     # PPTX에 넣을 조각 영상
-    X0=min(max(x,72) for c,x,y in L); Y0=min(y for c,x,y in L); X1=min(1008,max(x+c.shape[2] for c,x,y in L)); Y1=max(y+c.shape[1] for c,x,y in L); X0,Y0,X1=(80,Y0+4,1000) if n==8 else(X0,Y0,X1); X1-=(X1-X0)%2; Y1-=(Y1-Y0)%2
+    X0=min(max(x,72) for c,x,y in L); Y0=min(y for c,x,y in L); X1=min(1008,max(x+c.shape[2] for c,x,y in L)); Y1=max(y+c.shape[1] for c,x,y in L); X0,Y0,X1=(80,Y0+4,1000) if n==9 else(X0,Y0,X1); X1-=(X1-X0)%2; Y1-=(Y1-Y0)%2
     json.dump([int(X0),int(Y0),int(X1-X0),int(Y1-Y0)],open(T/f'assets/video/card{n:02d}.json','w'))
     fp=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{X1-X0}x{Y1-Y0}','-r','30000/1001','-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-crf','15','-pix_fmt','yuv420p','-movflags','+faststart',str(T/f'assets/video/card{n:02d}.mp4')],stdin=subprocess.PIPE)
     ff=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1350','-r','30000/1001','-i','-','-c:v','libx264','-crf','17','-pix_fmt','yuv420p','-movflags','+faststart',str(T/f'draft/{n:02d}.mp4')],stdin=subprocess.PIPE)
@@ -124,7 +131,7 @@ def video(n):
         if t==0: Image.fromarray(f).save(T/f'draft/{n:02d}.png')
         ff.stdin.write(f.tobytes())
     ff.stdin.close(); ff.wait(); fp.stdin.close(); fp.wait()
-with ThreadPoolExecutor(3) as e: list(e.map(video,[n for n in range(3,9) if n in ONLY]))
+with ThreadPoolExecutor(3) as e: list(e.map(video,[n for n in range(4,10) if n in ONLY]))
 W=Image.new('RGB',(5*740,2*925),'gray')
-for n in range(1,10): W.paste(Image.open(T/f'draft/{n:02d}.png').convert('RGB').resize((730,912)),((n-1)%5*740,(n-1)//5*925))
-W.crop((0,0,2220,925)).save(Path(sys.argv[1])/'a.png'); W.crop((2220,0,3700,925)).save(Path(sys.argv[1])/'b.png'); W.crop((0,925,2960,1850)).save(Path(sys.argv[1])/'c.png')
+for n in range(1,11): W.paste(Image.open(T/f'draft/{n:02d}.png').convert('RGB').resize((730,912)),((n-1)%5*740,(n-1)//5*925))
+W.crop((0,0,2220,925)).save(Path(sys.argv[1])/'a.png'); W.crop((2220,0,3700,925)).save(Path(sys.argv[1])/'b.png'); W.crop((0,925,3700,1850)).save(Path(sys.argv[1])/'c.png')

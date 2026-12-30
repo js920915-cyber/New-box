@@ -1,6 +1,6 @@
 # 이상적인 러닝 자세, 정말 있을까? — 문구안 v4 (2026-12-30, 13장 시안 완성, 대표 검수 전)
 
-상태(2026-12-31): **9장으로 방향 변경**, 카드가 최종본(`source/draft.py`, PPTX는 `source/make_pptx.py`). "무엇을 바꿔야 하나"가 아니라 "어떤 특성의 러너인가". 아래 표는 옛 13장 문구이고, 옛 10~12장(부담 이동·아플 때 순서)은 다음 편 재료다(`source/draft_v13.py`, `source/caption_v13.md`). 표지·영상·그림·사진 파일은 저장소에 올리지 않는다.
+상태(2026-12-31): **10장으로 방향 변경**(2장 "연구마다 말이 달라요"는 대표 지시로 유지), 카드가 최종본(`source/draft.py`, PPTX는 `source/make_pptx.py`). "무엇을 바꿔야 하나"가 아니라 "어떤 특성의 러너인가". 아래 표는 옛 13장 문구이고, 옛 10~12장(부담 이동·아플 때 순서)은 다음 편 재료다(`source/draft_v13.py`, `source/caption_v13.md`). 표지·영상·그림·사진 파일은 저장소에 올리지 않는다.
 근거: ① 논문 Leporace 2026, Sports Health 18(1):222-229, DOI 10.1177/19417381251338267 ② 논문 부록 ③ 저자 구스타보의 팟캐스트 인터뷰(Run Smarter Podcast, 진행 Brodie Sharpe, 397회 — 고덕현 박사가 찾은 회차, 공개일 확인 필요)
 번역·역주: r-center-office `papers_review/leporace2026/` · 상의 기록: `talk/2026-12-30-leporace2026-cardnews-plan.md`
 
