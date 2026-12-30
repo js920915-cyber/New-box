@@ -72,7 +72,7 @@ page(3,f'''<h1 class="h2" style="font-size:68px">그래서 이번엔<br><span cl
 # ---- 9~13장
 page(9,f'''<div style="height:30px"></div><p class="d" style="font-size:50px">그래서, 정답은 뭐였을까요?</p><h1 class="h2" style="font-size:96px;margin-top:14px">틀린 달리기는<br><span class="accent">없어요</span></h1>
 <div class="panel" style="height:440px;margin-top:40px">{lab}</div>
-<p class="d" style="font-size:47px;margin-top:40px;line-height:1.4">아파서 오래 쉬거나 줄인 적 없는 러너들도<br>달리는 모습은 <b>다섯 가지</b>로 달랐어요</p>
+<p class="d" style="font-size:47px;margin-top:40px;line-height:1.4">최근 1년, 아파서 오래 쉬거나 줄인 적 없는<br>러너들도 달리는 모습은 <b>다섯 가지</b>로 달랐어요</p>
 <p class="src" style="margin-top:20px">Leporace et al., Sports Health 2026: 부록 영상 · 논문 저자 인터뷰</p>''')
 def ring(x,y,r,c): return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c}" fill-opacity=".22" stroke="{c}" stroke-width="6"/>'
 page(10,f'''<div style="height:18px"></div><h1 class="h2" style="font-size:80px">자세를 바꾸면<br><span class="accent">부담이 사라질까요?</span></h1>
