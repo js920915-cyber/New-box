@@ -1,4 +1,4 @@
-"""문구안 v3.1 시안: 1~8장. 3~8장은 부록 영상을 얹은 MP4. 거미줄 수치는 radar.json(원문 그림 1~5의 선을 좌표로 읽은 근삿값)."""
+"""문구안 v3.1 시안: 1~13장. 3~9장은 부록 영상을 얹은 MP4. 거미줄 수치는 radar.json(원문 그림 1~5의 선을 좌표로 읽은 근삿값)."""
 import json, math, sys, subprocess, re
 from pathlib import Path
 H=Path(__file__).resolve().parent; T=H.parent; sys.path.insert(0,str(T.parents[1]/'tools/cardkit'))
@@ -44,6 +44,7 @@ def radar(p,cx=604,cy=296,RR=182):
 N={'P1':12,'P2':16,'P3':15,'P4':14,'P5':22}                      # 표 1 인원
 F={'P1':2.23,'P2':2.24,'P3':2.32,'P4':2.43,'P5':2.31}            # 표 1 최대 지면반력 중앙값(체중의 배수, 계산값)
 CSS+='''.fr{display:flex;gap:12px;margin-top:9px}.fr>div{width:178px;border-radius:16px;background:#f1f3f5;padding:5px 0 7px;color:#5b6570}.fr .p{font-size:26px;font-weight:750;line-height:1.2}.fr .v{font-size:40px;font-weight:850;line-height:1.12;letter-spacing:-.02em}
+.lt p{text-align:left}
 .cap{font-size:27px;font-weight:600;color:var(--muted);margin-top:5px;letter-spacing:-.025em}
 .bub{width:850px;border-radius:30px;padding:20px 38px;font-size:46px;font-weight:600;letter-spacing:-.03em;text-align:left;line-height:1.3}.bub b{font-weight:850}
 .row{display:flex;width:900px;text-align:left;padding:12px 0;border-bottom:2px solid #e3e9ee;font-size:39px;letter-spacing:-.035em;line-height:1.28;align-items:center;justify-content:flex-start}.row p{text-align:left}.row .q{width:225px;font-weight:850;color:var(--blue,#0b78d0);flex:none}.row .w{font-weight:600}
@@ -68,9 +69,51 @@ page(3,f'''<h1 class="h2" style="font-size:68px">그래서 이번엔<br><span cl
 <div class="panel" style="height:440px;margin-top:20px">{lab}</div>
 <p class="key" style="margin-top:32px;font-size:54px">달리는 모습이 <span class="accent">다섯 가지</span>로 나뉘었어요</p>
 <p class="src">Leporace et al., Sports Health 2026: 표 1, 부록 영상</p>''')
+# ---- 9~13장
+page(9,f'''<div style="height:30px"></div><p class="d" style="font-size:50px">그래서, 정답은 뭐였을까요?</p><h1 class="h2" style="font-size:96px;margin-top:14px">틀린 달리기는<br><span class="accent">없어요</span></h1>
+<div class="panel" style="height:440px;margin-top:40px">{lab}</div>
+<p class="d" style="font-size:47px;margin-top:40px;line-height:1.4">아파서 오래 쉬거나 줄인 적 없는 러너들도<br>달리는 모습은 <b>다섯 가지</b>로 달랐어요</p>
+<p class="src" style="margin-top:20px">Leporace et al., Sports Health 2026: 부록 영상 · 논문 저자 인터뷰</p>''')
+def ring(x,y,r,c): return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c}" fill-opacity=".22" stroke="{c}" stroke-width="6"/>'
+page(10,f'''<div style="height:18px"></div><h1 class="h2" style="font-size:80px">자세를 바꾸면<br><span class="accent">부담이 사라질까요?</span></h1>
+<p class="d" style="font-size:46px;margin-top:20px">사라지기보다 <b>다른 곳으로 옮겨 가요</b></p>
+<div class="panel" style="height:600px;margin-top:30px"><img src="../assets/photos/p1.png" style="left:-60px;top:-775px;width:930px">
+<svg width="940" height="600" font-family="Noto Sans KR"><defs><marker id="m" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker></defs>
+{ring(498,165,58,"#4C9DFF")}{ring(438,300,52,"#FF6B6B")}{ring(428,392,34,"#FF6B6B")}
+<path d="M566 178C640 230 610 330 508 330" fill="none" stroke="#fff" stroke-width="8" marker-end="url(#m)"/>
+<text x="622" y="150" font-size="46" font-weight="850" fill="#7DB8FF">무릎 쪽</text><text x="622" y="200" font-size="38" font-weight="650" fill="#fff">부담이 줄 수 있고</text>
+<text x="622" y="370" font-size="40" letter-spacing="-2" font-weight="850" fill="#FF9090">종아리·아킬레스건</text><text x="622" y="420" font-size="38" font-weight="650" fill="#fff">더 일하게 돼요</text></svg></div>
+<p class="d" style="font-size:44px;margin-top:28px">뒤꿈치 → <b>앞꿈치 착지</b>로 바꿨을 때</p><p class="src" style="margin-top:12px">논문 저자 인터뷰 · 참고: Kulmala et al., 2013(착지가 다른 선수들 비교)</p>''')
+def step(k,img,pos,a,b,on): return f'''<div style="display:flex;align-items:center;gap:34px;width:940px;margin-top:22px;border-radius:26px;overflow:hidden;background:{"#eaf4fd" if on else "#f4f6f8"};height:232px"><div style="width:330px;height:232px;overflow:hidden;flex:none;position:relative"><img src="../assets/photos/{img}.jpg" style="position:absolute;{pos}"></div><div class="lt"><p style="font-size:34px;font-weight:850;color:#0b78d0;line-height:1.2">{k}</p><p style="font-size:50px;font-weight:850;letter-spacing:-.035em;line-height:1.25">{a}</p><p style="font-size:36px;font-weight:600;color:#5b6570;letter-spacing:-.03em;line-height:1.3">{b}</p></div></div>'''
+page(11,'<h1 class="h2" style="font-size:80px;margin-top:4px">그럼 아플 때는?<br><span class="accent">이 순서로</span> 살펴봐요</h1><div style="height:14px"></div>'
+ +step('먼저','watch','width:420px;left:-60px;top:-20px','훈련량과 강도 조절','얼마나, 얼마나 세게 뛰었는지',1)+step('다음','strength','width:420px;left:-60px;top:-28px','근력과 몸 쓰는 법','달리기를 버틸 몸 만들기',1)+step('필요할 때','easy','width:400px;left:-20px;top:-18px','자세 바꾸기','근력 훈련과 함께 하기도 해요',1)
+ +'<p class="d" style="font-size:35px;margin-top:24px;color:#5b6570;line-height:1.4">스텝이 느리고 충격이 큰 <b>초보 러너</b>는<br>스텝 수를 일찍 바꿔 보기도 해요</p><p class="src" style="margin-top:14px">논문 저자가 인터뷰에서 소개한 방법</p>')
+def chk(n,y,a,b): return f'<div class="lt" style="position:absolute;left:440px;top:{y}px;width:480px;text-align:left;color:#fff"><p style="font-size:43px;font-weight:850;letter-spacing:-.035em;line-height:1.25"><span style="color:#FFD23F">{n}</span> {a}</p><p style="font-size:34px;font-weight:550;color:#c9dbe4;letter-spacing:-.03em;line-height:1.35;padding-left:42px">{b}</p></div>'
+page(12,f'''<div style="height:18px"></div><h1 class="h2" style="font-size:80px">통증이 반복된다면<br><span class="accent">더 꼼꼼하게</span> 따져 봐요</h1>
+<div class="panel" style="height:640px;margin-top:36px"><img src="../assets/photos/p2.png" style="left:-60px;top:-30px;width:470px"><svg width="940" height="640">{ring(184,335,40,"#FFD23F")}{ring(224,445,34,"#FFD23F")}{ring(202,585,32,"#FFD23F")}</svg>
+{chk(1,60,"함께 살펴봐요","최근 훈련과 달리는 모습")}{chk(2,235,"하나만 살짝 바꿔요","달릴 수 있는 날, 비슷한 속도로<br>움직임 하나만")}{chk(3,440,"반응을 봐요","그때 덜 아픈지<br>다른 데가 불편해지지 않는지")}</div>
+<p class="key" style="margin-top:40px;font-size:58px">그 <span class="accent">반응이 단서</span>가 돼요</p>''')
+# 퍼즐: 3x2칸, 옆 칸과 맞물리는 혹
+def puzzle(W=940,Hh=600):
+    w,h=W/3,Hh/2; k=34; o=''
+    def edge(x1,y1,x2,y2,t):
+        dx,dy=x2-x1,y2-y1; L=math.hypot(dx,dy); ux,uy=dx/L,dy/L; nx,ny=uy*t,-ux*t; m=L/2
+        q=lambda a,b:f'{x1+ux*a+nx*b:.1f} {y1+uy*a+ny*b:.1f}'
+        if not t: return f'L{x2:.1f} {y2:.1f}'
+        return f'L{q(m-k*.6,0)}C{q(m-k*.3,k*.5)} {q(m-k*1.3,k*1.5)} {q(m,k*1.6)}C{q(m+k*1.3,k*1.5)} {q(m+k*.3,k*.5)} {q(m+k*.6,0)}L{x2:.1f} {y2:.1f}'
+    T_=['자세','훈련량','잠','먹는 것','근력','재미 ♥']
+    for r in range(2):
+        for c in range(3):
+            x,y=c*w,r*h; i=r*3+c
+            d=f'M{x} {y}'+edge(x,y,x+w,y,0 if r==0 else (1 if c%2 else -1))+edge(x+w,y,x+w,y+h,0 if c==2 else (1 if r==0 else -1))+edge(x+w,y+h,x,y+h,0 if r==1 else (-1 if c%2 else 1))+edge(x,y+h,x,y,0 if c==0 else (-1 if r==0 else 1))+'Z'
+            o+=f'<path d="{d}" fill="{"#0b78d0" if i==0 else "#0d2233"}" fill-opacity="{.86 if i==0 else .30}" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><text x="{x+w/2:.0f}" y="{y+h*(.66 if r==0 else .55)+14:.0f}" text-anchor="middle" font-size="58" font-weight="850" letter-spacing="-2" fill="#fff" style="paint-order:stroke;stroke:rgba(8,25,40,.45);stroke-width:7px">{T_[i]}</text>'
+    return f'<svg width="{W}" height="{Hh}" font-family="Noto Sans KR">{o}</svg>'
+page(13,f'''<div style="height:22px"></div><h1 class="h2" style="font-size:88px">자세는<br><span class="accent">퍼즐 한 조각</span>이에요</h1>
+<div class="panel" style="height:600px;margin-top:36px"><img src="../assets/photos/easy.jpg" style="width:940px;top:-10px;left:0;mix-blend-mode:normal">{puzzle()}</div>
+<p class="d" style="font-size:44px;margin-top:32px">훈련량, 잠, 먹는 것, 내 몸의 힘도 함께 봐야 해요</p><p class="key warn" style="margin-top:26px;font-size:60px">아프지 말고 재밌게 뛰세요 ♥</p>''')
 from concurrent.futures import ThreadPoolExecutor
 def shot(n): subprocess.run(['C:/Program Files/Google/Chrome/Application/chrome.exe','--headless=new','--disable-gpu','--hide-scrollbars','--allow-file-access-from-files','--virtual-time-budget=4000','--window-size=1080,1350',f'--user-data-dir={Path(sys.argv[1])/str(n)}',f'--screenshot={T}/draft/{n:02d}.png',(H/f'draft{n:02d}.html').as_uri()],capture_output=True,timeout=50)
-with ThreadPoolExecutor(4) as e: list(e.map(shot,range(1,9)))
+with ThreadPoolExecutor(4) as e: list(e.map(shot,range(1,14)))
 # 영상 얹기: 검은 배경은 비치게(밝은 쪽 선택), 가장자리는 흐리게
 import numpy as np
 from PIL import Image
@@ -84,7 +127,7 @@ def video(n):
     base=np.array(Image.open(T/f'draft/{n:02d}.png').convert('RGB'))
     d=(H/f'draft{n:02d}.html').read_text(encoding='utf8'); dark=base[:,:,0].astype(int)+base[:,:,1]+base[:,:,2]<200
     top=int(np.argmax(dark[:,90:200].mean(1)>.95))   # 패널 위쪽 y
-    if n==3: L=[(clip(p,272,340),70+188*k-42,top+6) for k,p in enumerate(P)]; tot=246
+    if n in(3,9): L=[(clip(p,272,340),70+188*k-42,top+6) for k,p in enumerate(P)]; tot=246
     else: L=[(clip(list(P)[n-4],416,520),{"P2":66,"P5":78}.get(list(P)[n-4],40),top+42)]; tot=len(L[0][0])*3
     ff=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1350','-r','30000/1001','-i','-','-c:v','libx264','-crf','17','-pix_fmt','yuv420p','-movflags','+faststart',str(T/f'draft/{n:02d}.mp4')],stdin=subprocess.PIPE)
     for t in range(tot):
@@ -94,7 +137,7 @@ def video(n):
         if t==0: Image.fromarray(f).save(T/f'draft/{n:02d}.png')
         ff.stdin.write(f.tobytes())
     ff.stdin.close(); ff.wait()
-with ThreadPoolExecutor(3) as e: list(e.map(video,range(3,9)))
-W=Image.new('RGB',(2240,1370),'gray')
-for k,n in enumerate(range(1,9)): W.paste(Image.open(T/f'draft/{n:02d}.png').convert('RGB').resize((540,675)),((k%4)*560,(k//4)*690))
+with ThreadPoolExecutor(3) as e: list(e.map(video,[3,4,5,6,7,8,9]))
+W=Image.new('RGB',(2240,2750),'gray')
+for k,n in enumerate(range(6 if len(sys.argv)>2 else 1,14)): W.paste(Image.open(T/f'draft/{n:02d}.png').convert('RGB').resize((540,675)),((k%4)*560,(k//4)*690))
 W.save(Path(sys.argv[1])/'d.png')
