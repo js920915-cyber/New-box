@@ -1,0 +1,9 @@
+inputs/
+private/
+*.xlsx
+*.xls
+*.hwp
+*.pptx
+*.pdf
+__pycache__/
+*.pyc
